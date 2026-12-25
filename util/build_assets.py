@@ -49,6 +49,12 @@ def source(name):
     return found[0]
 
 
+# check the originals are there before throwing away the current assets/
+if not (art / "images").is_dir() or not (art / "audio" / "background").is_dir():
+    raise SystemExit(f"Originals not found in {art} (unzip art.zip first)")
+for name in VOICE:
+    source(name)
+
 shutil.rmtree(out, ignore_errors=True)
 
 for name in VOICE:
