@@ -63,7 +63,8 @@ input[type=checkbox]{width:26px;height:26px;accent-color:var(--amber)}
   <label class="row"><div>A lone werewolf may look at one middle card</div><input type="checkbox" id="lone"></label>
   <label class="row"><div>Background sound<small>Covers the noise of cards moving</small></div><select id="sound"><option value="wind">Wind</option><option value="fire">Fireplace</option><option value="crickets">Crickets</option><option value="heart">Heartbeat</option><optgroup label="Music and scenes"><option value="rec:wolves">Wolves</option><option value="rec:horror">Horror</option><option value="rec:tense">Tense</option><option value="rec:dramatic">Dramatic</option><option value="rec:fantasy">Fantasy</option><option value="rec:spaghetti">Spaghetti western</option><option value="rec:crickets">Night crickets</option><option value="rec:cards">Card shuffling</option><option value="rec:upbeat">Upbeat</option><option value="rec:pop">Pop</option><option value="rec:rock">Rock</option><option value="rec:disco">Disco</option></optgroup><option value="">Off</option></select></label>
   <label class="row"><div>Short calls<small>Names only, for players who know their roles</small></div><input type="checkbox" id="quick"></label>
-  <label class="row"><div>Time to act</div><select id="pace"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="12">12 seconds</option><option value="18">18 seconds</option></select></label>
+  <div class="row"><div>Time to act<small>Seconds to do a role's action</small></div><div class="step" id="pace"></div></div>
+  <div class="row"><div>Pause between calls<small>Seconds after closing eyes, before the next call</small></div><div class="step" id="gap"></div></div>
   <label class="row"><div>Discussion</div><select id="talk"><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="8">8 minutes</option><option value="10">10 minutes</option></select></label>
   <label class="row"><div>Voice</div><select id="voice"></select></label>
   <p><button class="plain" id="test">Test the voice</button></p>
@@ -109,7 +110,7 @@ const ROLES=[
 const ART={doppel:'doppelganger',wolf:'werewolf',minion:'minion',mason:'mason',seer:'seer',robber:'robber',trouble:'troublemaker',drunk:'drunk',insomniac:'insomniac',hunter:'hunter',tanner:'tanner',villager:'villager',sentinel:'sentinel',alpha:'alphawolf',mystic:'mysticwolf',dream:'dreamwolf',apprentice:'appseer',pi:'pi',witch:'witch',idiot:'vidiot',revealer:'revealer',curator:'curator',bodyguard:'bodyguard'};
 const picture=name=>`assets/roles/${name}.webp`;
 const DAYBREAK=ROLES.findIndex(r=>r[0]==='sentinel');
-const DEF={players:3,counts:{alpha:1,mystic:1,apprentice:1,witch:1,idiot:1,revealer:1},lone:true,sound:'wind',quick:false,pace:'8',talk:'5',voice:''};
+const DEF={players:3,counts:{alpha:1,mystic:1,apprentice:1,witch:1,idiot:1,revealer:1},lone:true,sound:'fire',quick:false,pace:8,gap:2,talk:'5',voice:''};
 let S={...DEF};
 try{S={...DEF,...JSON.parse(localStorage.getItem('lantern')||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem('lantern',JSON.stringify(S))}catch{}};
@@ -130,6 +131,8 @@ for(const [id,name,max,hint] of ROLES){
   const b=document.createElement('div');b.className='step';r.append(face,t,b);$(ROLES.findIndex(x=>x[0]===id)<DAYBREAK?'roles':'daybreak').append(r);
   paints.push(stepper(b,name,()=>n(id),v=>S.counts[id]=v,0,max));
 }
+paints.push(stepper($('pace'),'time to act',()=>+S.pace,v=>S.pace=v,3,30));
+paints.push(stepper($('gap'),'pause between calls',()=>S.gap,v=>S.gap=v,0,10));
 function refresh(){
   paints.forEach(f=>f());
   const have=ROLES.reduce((a,r)=>a+n(r[0]),0),need=S.players+3,d=need-have;
@@ -139,9 +142,9 @@ function refresh(){
     :n('mason')===1?'Ready, though Masons work best as a pair':`Ready: ${need} cards`;
 }
 for(const id of ['lone','quick']){$(id).checked=S[id];$(id).onchange=e=>{S[id]=e.target.checked;save()}}
-for(const id of ['pace','talk','voice','sound'])$(id).onchange=e=>{S[id]=e.target.value;save()};
+for(const id of ['talk','voice','sound'])$(id).onchange=e=>{S[id]=e.target.value;save()};
 $('clear').onclick=()=>{S.counts={};save();refresh()};
-$('pace').value=S.pace;$('talk').value=S.talk;$('sound').value=S.sound;
+$('talk').value=S.talk;$('sound').value=S.sound;
 $('awake').hidden='wakeLock' in navigator;
 
 // ---- voice
@@ -257,15 +260,15 @@ const spoken=clips=>clips.map(c=>LINES[c]).join(' ');
 function script(){
   const p=+S.pace,q=[];
   // one step of the night, told by the recordings in clips; art is the picture to show
-  const add=(who,clips,wait=2,art)=>q.push({who,clips,text:spoken(clips),wait,art});
+  const add=(who,clips,wait=S.gap,art)=>q.push({who,clips,text:spoken(clips),wait,art});
   const short=name=>(S.quick?'expert_':'')+name;
   q.push({who:'Get ready',text:'Look at your own card, then set it face down in front of you.',wait:p,silent:true});
   add('Lantern out',['everyone_close'],3);
   const wolves=n('wolf')||n('alpha')||n('mystic');
-  const solo=(id,who)=>{if(n(id)){const a=ART[id];add(who,[short(a+'_wake')],p,a);add(who,[a+'_close'],2,a)}};
+  const solo=(id,who)=>{if(n(id)){const a=ART[id];add(who,[short(a+'_wake')],p,a);add(who,[a+'_close'],S.gap,a)}};
   // The Doppelgänger repeats these at the very end of that role's own turn
   const late=id=>{if(n('doppel')&&n(id)){
-    add('Doppelgänger',[short('doppelganger_'+ART[id])],p,'doppelganger');add('Doppelgänger',['doppelganger_close'],2,'doppelganger')}};
+    add('Doppelgänger',[short('doppelganger_'+ART[id])],p,'doppelganger');add('Doppelgänger',['doppelganger_close'],S.gap,'doppelganger')}};
   const both=(id,who)=>{solo(id,who);late(id)};
   solo('sentinel','Sentinel');
   if(n('doppel')){
@@ -278,21 +281,21 @@ function script(){
       dg(['doppelganger_minion'],p);
       dg(['doppelganger_ww_thumb'],1,'Werewolves');
     }
-    dg(['doppelganger_close'],2);
+    dg(['doppelganger_close'],S.gap);
   }
   if(wolves){
     const d=n('dream');
     add('Werewolves',[d?'werewolf_dreamwolf_wake':short('werewolf_wake')],p,'werewolf');
     if(S.lone)add('Werewolves',['werewolf_lonewolf_option'],p,'werewolf');
-    add('Werewolves',[...(d?['werewolf_dreamwolf_thumb']:[]),'werewolf_close'],2,'werewolf');
+    add('Werewolves',[...(d?['werewolf_dreamwolf_thumb']:[]),'werewolf_close'],S.gap,'werewolf');
   }
   solo('alpha','Alpha Wolf');
   solo('mystic','Mystic Wolf');
   if(n('minion')){
     add('Minion',['minion_wake'],p,'minion');
-    add('Minion',['minion_thumb','minion_close'],2,'minion');
+    add('Minion',['minion_thumb','minion_close'],S.gap,'minion');
   }
-  if(n('mason')){add('Masons',[short('mason_wake')],p,'mason');add('Masons',['mason_close'],2,'mason')}
+  if(n('mason')){add('Masons',[short('mason_wake')],p,'mason');add('Masons',['mason_close'],S.gap,'mason')}
   solo('seer','Seer');
   solo('apprentice','Apprentice Seer');
   solo('pi','Paranormal Investigator');
