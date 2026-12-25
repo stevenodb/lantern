@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pillow", "fmod-toolkit"]
 # ///
-"""Turns the originals in art/ into the web files in assets/. Needs ffmpeg.
+"""Turns the originals in art/ into the web files in public/assets/. Needs ffmpeg.
 
     uv run util/build_assets.py
 """
@@ -16,7 +16,8 @@ from fmod_toolkit import raw_to_wav
 from PIL import Image
 
 root = Path(__file__).resolve().parent.parent  # the project folder
-art, out = root / "art", root / "assets"
+web = root / "public"  # what gets served
+art, out = root / "art", web / "assets"
 
 # night role -> also the name of its picture
 ROLES = ["sentinel", "alphawolf", "mysticwolf", "seer", "appseer", "pi", "robber", "witch",
@@ -76,6 +77,6 @@ for name in IMAGES:
     im.resize((320, 320), Image.LANCZOS).save(out / "roles" / f"{name}.webp", quality=85)
 
 # the service worker reads this to keep everything available offline
-files = sorted(p.relative_to(root).as_posix() for p in out.rglob("*") if p.is_file() and not p.name.startswith("."))
+files = sorted(p.relative_to(web).as_posix() for p in out.rglob("*") if p.is_file() and not p.name.startswith("."))
 (out / "list.json").write_text(json.dumps(files))
-print(f"{len(files)} files, {sum((root / f).stat().st_size for f in files) / 1e6:.1f} MB")
+print(f"{len(files)} files, {sum((web / f).stat().st_size for f in files) / 1e6:.1f} MB")
