@@ -1,7 +1,9 @@
-import { isDaybreak, pictureUrl, ROLE_IDS, ROLES, type RoleId } from "../roles";
+import { ROLE_IDS } from "../roles";
 import { canKeepScreenOn } from "../screenLock";
 import { copiesOf, hasAny, saveSettings, type Settings } from "../settings";
-import { create, element } from "./dom";
+import { showCardGuide } from "./cardGuide";
+import { CardPicker } from "./cardPicker";
+import { element } from "./dom";
 import { Stepper } from "./stepper";
 
 interface SetupActions {
@@ -16,7 +18,8 @@ type NumberSetting = "players" | "secondsToAct" | "secondsBetweenCalls" | "discu
 export class SetupScreen {
   private readonly root = element("setup", HTMLElement);
   private readonly startButton = element("start", HTMLButtonElement);
-  private readonly status = element("status", HTMLElement);
+  private readonly explainButton = element("explain", HTMLButtonElement);
+  private readonly deckNote = element("deck-note", HTMLElement);
   private readonly steppers: Stepper[] = [];
 
   constructor(
@@ -24,7 +27,6 @@ export class SetupScreen {
     private readonly actions: SetupActions,
   ) {
     this.addNumberSetting("players", "players", "players", 3, 10);
-    for (const role of ROLE_IDS) this.addRoleRow(role);
     this.addNumberSetting("pace", "time to act", "secondsToAct", 3, 30);
     this.addNumberSetting("gap", "pause between calls", "secondsBetweenCalls", 0, 10);
     this.addNumberSetting("talk", "discussion minutes", "discussionMinutes", 1, 15);
@@ -32,12 +34,11 @@ export class SetupScreen {
     this.bindCheckbox("quick", "shortCalls");
     this.bindSoundSelect();
 
-    element("clear", HTMLButtonElement).onclick = () => {
-      settings.cards = {};
-      this.settingsChanged();
-    };
+    const cardPicker = new CardPicker(settings, () => this.settingsChangedByTap());
+    element("clear", HTMLButtonElement).onclick = () => cardPicker.clear();
     element("test", HTMLButtonElement).onclick = actions.onTestSound;
     this.startButton.onclick = actions.onStart;
+    this.explainButton.onclick = () => showCardGuide(settings);
     element("awake", HTMLElement).hidden = canKeepScreenOn;
 
     this.refresh();
@@ -51,6 +52,11 @@ export class SetupScreen {
     this.root.hidden = !visible;
   }
 
+  private settingsChangedByTap() {
+    this.actions.onTap();
+    this.settingsChanged();
+  }
+
   private settingsChanged() {
     saveSettings(this.settings);
     this.refresh();
@@ -58,9 +64,11 @@ export class SetupScreen {
 
   private refresh() {
     for (const stepper of this.steppers) stepper.refresh();
-    const { text, isReady } = deckStatus(this.settings);
-    this.status.textContent = text;
-    this.startButton.disabled = !isReady;
+    const change = deckChangeNeeded(this.settings);
+    this.startButton.textContent = change ?? "Begin the night";
+    this.startButton.disabled = change !== undefined;
+    this.explainButton.disabled = !hasAny(this.settings, ...ROLE_IDS);
+    this.deckNote.textContent = deckNote(this.settings);
   }
 
   private addStepper(
@@ -70,10 +78,7 @@ export class SetupScreen {
     get: () => number,
     set: (value: number) => void,
   ) {
-    const onChange = () => {
-      this.actions.onTap();
-      this.settingsChanged();
-    };
+    const onChange = () => this.settingsChangedByTap();
     this.steppers.push(new Stepper(container, { label, min, max, get, set, onChange }));
   }
 
@@ -84,32 +89,6 @@ export class SetupScreen {
       [min, max],
       () => this.settings[setting],
       (value) => (this.settings[setting] = value),
-    );
-  }
-
-  private addRoleRow(id: RoleId) {
-    const { title, hint, asset, maxCopies } = ROLES[id];
-
-    const face = create("img", "face");
-    face.alt = "";
-    face.src = pictureUrl(asset);
-
-    const name = create("div", "name");
-    const small = create("small");
-    small.textContent = hint;
-    name.append(title, small);
-
-    const controls = create("div", "step");
-    const row = create("div", "row");
-    row.append(face, name, controls);
-    element(isDaybreak(id) ? "daybreak" : "roles", HTMLElement).append(row);
-
-    this.addStepper(
-      controls,
-      title,
-      [0, maxCopies],
-      () => copiesOf(this.settings, id),
-      (count) => (this.settings.cards[id] = count),
     );
   }
 
@@ -133,22 +112,21 @@ export class SetupScreen {
   }
 }
 
-function deckStatus(settings: Settings): { text: string; isReady: boolean } {
+function deckChangeNeeded(settings: Settings): string | undefined {
   const have = ROLE_IDS.reduce((total, role) => total + copiesOf(settings, role), 0);
   const need = settings.players + 3;
   const missing = need - have;
   const cards = Math.abs(missing) === 1 ? "card" : "cards";
 
-  if (missing > 0) return { isReady: false, text: `Add ${missing} more ${cards} (${have} of ${need})` };
-  if (missing < 0) return { isReady: false, text: `Remove ${-missing} ${cards} (${have} of ${need})` };
+  if (missing > 0) return `Add ${missing} ${cards} (${have} of ${need})`;
+  if (missing < 0) return `Remove ${-missing} ${cards} (${have} of ${need})`;
+  return undefined;
+}
+
+function deckNote(settings: Settings): string {
   if (hasAny(settings, "alpha")) {
-    return {
-      isReady: true,
-      text: `Ready: ${need} cards, plus one spare werewolf card face down beside the middle`,
-    };
+    return "Alpha Wolf: also put one spare werewolf card face down beside the middle.";
   }
-  if (copiesOf(settings, "mason") === 1) {
-    return { isReady: true, text: "Ready, though Masons work best as a pair" };
-  }
-  return { isReady: true, text: `Ready: ${need} cards` };
+  if (copiesOf(settings, "mason") === 1) return "Masons work best as a pair.";
+  return "";
 }

@@ -24,11 +24,16 @@
         <div class="step" id="players"></div>
       </div>
       <h2>Daybreak cards</h2>
-      <div id="daybreak"></div>
+      <div class="cards" id="daybreak"></div>
       <h2>Original game cards</h2>
-      <div id="roles"></div>
+      <div class="cards" id="roles"></div>
+      <p id="deck-note"></p>
       <p><button class="plain" id="clear">Clear all cards</button></p>
       <h2>Night settings</h2>
+      <p id="awake" hidden>
+        Turn off Auto-Lock on this phone while you play. This page can't keep the screen on, and the night
+        stops if the phone locks.
+      </p>
       <label class="row"
         ><div>A lone werewolf may look at one middle card</div>
         <input type="checkbox" id="lone"
@@ -75,12 +80,14 @@
       </div>
       <p><button class="plain" id="test">Test the sound</button></p>
       <div id="bar">
-        <p id="awake" hidden>
-          This phone can't keep its screen on here. Set Auto-Lock to Never while you play.
-        </p>
-        <p id="status" role="status"></p>
-        <button class="main" id="start">Begin the night</button>
+        <button class="main" id="start" aria-live="polite">Begin the night</button>
+        <button class="plain" id="explain" aria-label="What do these cards do?">i</button>
       </div>
+      <dialog id="card-guide-dialog" aria-labelledby="card-guide-title" closedby="any">
+        <h2 id="card-guide-title">Your cards</h2>
+        <ul id="card-guide"></ul>
+        <form method="dialog" class="btns"><button class="plain" autofocus>Close</button></form>
+      </dialog>
     </main>
     <main id="play" hidden>
       <div id="stage">
