@@ -33,11 +33,14 @@ afterEach(() => {
 });
 
 function openPage() {
-  const page = { title: "", clock: "", paused: false, spoken: [] as string[] };
+  const page = { title: "", canGoBack: false, clock: "", paused: false, spoken: [] as string[] };
   const narrator = { say: async (text: string) => void page.spoken.push(text), silencePhone: () => {} };
   const background = { fadeIn: () => {}, fadeOut: () => {} };
   const screen = {
-    show: (step: { title: string }) => (page.title = step.title),
+    show: (step: { title: string }, canGoBack: boolean) => {
+      page.title = step.title;
+      page.canGoBack = canGoBack;
+    },
     showClock: (seconds: number) => (page.clock = `${seconds}s`),
     showPaused: (paused: boolean) => (page.paused = paused),
   };
@@ -132,4 +135,53 @@ it("forgets the game once it is ended or finished", async () => {
 
   const finished = await startAndPlayUntil("Reveal");
   expect(refresh(finished.player).saved).toBeUndefined();
+});
+
+it("goes back to a turn that was skipped, with its line and full time", async () => {
+  const { page, player } = await startAndPlayUntil("Seer");
+  await vi.advanceTimersByTimeAsync(5 * SECOND);
+  page.spoken = [];
+  player.skip();
+  player.back();
+  await vi.advanceTimersByTimeAsync(7 * SECOND);
+  expect(page.spoken).toEqual([expect.stringMatching(/close/), expect.stringMatching(/^Seer, wake up/)]);
+  await vi.advanceTimersByTimeAsync(2 * SECOND);
+  expect(page.spoken.at(-1)).toBe("Seer, close your eyes.");
+});
+
+it("cannot go back from the first step", async () => {
+  const { page, player } = await startAndPlayUntil("Get ready");
+  expect(page.canGoBack).toBe(false);
+  player.back();
+  expect(page.title).toBe("Get ready");
+  player.skip();
+  expect(page.canGoBack).toBe(true);
+});
+
+it("plays on after going back while paused", async () => {
+  const { page, player } = await startAndPlayUntil("Seer");
+  player.togglePause();
+  player.back();
+  expect(page).toMatchObject({ title: "Lantern out", paused: false });
+});
+
+it.each(["running", "paused"])("gives back the time left when a %s discussion was skipped", async (state) => {
+  const { page, player } = await startAndPlayUntil("Discuss");
+  await vi.advanceTimersByTimeAsync(100 * SECOND);
+  if (state === "paused") player.togglePause();
+  player.skip();
+  await vi.advanceTimersByTimeAsync(0);
+  player.back();
+  expect(parseInt(page.clock)).toBeCloseTo(200, -1);
+});
+
+it("remembers the skipped discussion time through a refresh", async () => {
+  const { player } = await startAndPlayUntil("Discuss");
+  await vi.advanceTimersByTimeAsync(100 * SECOND);
+  player.skip();
+  const after = refresh(player);
+  expect(after.page.title).toBe("Vote");
+  after.player.back();
+  expect(after.page.title).toBe("Discuss");
+  expect(parseInt(after.page.clock)).toBeCloseTo(200, -1);
 });

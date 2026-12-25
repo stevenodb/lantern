@@ -25,6 +25,7 @@ export class GamePlayer {
   private lastWarning?: Clip;
   private waitEndsAt?: number;
   private unfinishedWait?: () => number;
+  private interruptedDiscussion?: number;
 
   constructor(
     private readonly narrator: Narrator,
@@ -37,6 +38,7 @@ export class GamePlayer {
     this.steps = night;
     this.index = 0;
     this.lastWarning = undefined;
+    this.interruptedDiscussion = undefined;
     this.setPaused(false);
     this.background.fadeIn();
     this.play((signal) => this.playFromCurrentStep(signal));
@@ -47,8 +49,10 @@ export class GamePlayer {
     this.steps = steps;
     this.index = index;
     this.setPaused(true);
-    this.screen.show(this.currentStep);
-    if (discussion) this.restoreDiscussion(discussion);
+    this.show(this.currentStep);
+    if (!discussion) return;
+    if (this.currentStep.kind === "discussion") this.restoreDiscussion(discussion);
+    else if ("millisecondsLeft" in discussion) this.interruptedDiscussion = discussion.millisecondsLeft;
   }
 
   stop() {
@@ -64,12 +68,26 @@ export class GamePlayer {
   }
 
   skip() {
-    const next = this.steps[this.index + 1];
-    if (!next) return;
+    this.moveTo(this.index + 1);
+  }
+
+  back() {
+    this.moveTo(this.index - 1);
+  }
+
+  private moveTo(index: number) {
+    const step = this.steps[index];
+    if (!step) return;
+    if (this.currentStep.kind === "discussion") this.rememberDiscussionTime();
     this.setPaused(false);
-    if (hasBackgroundSound(next)) this.background.fadeIn();
-    this.index++;
+    if (hasBackgroundSound(step)) this.background.fadeIn();
+    this.index = index;
     this.play((signal) => this.playFromCurrentStep(signal));
+  }
+
+  private rememberDiscussionTime() {
+    const left = this.isPaused ? this.unfinishedWait?.() : this.waitEndsAt && this.waitEndsAt - Date.now();
+    this.interruptedDiscussion = left && left > 0 ? left : undefined;
   }
 
   private pause() {
@@ -117,13 +135,17 @@ export class GamePlayer {
   }
 
   private save() {
-    const discussion = this.currentStep.kind === "discussion" ? this.discussionClock() : undefined;
-    saveGame({ steps: this.steps, index: this.index, discussion });
+    saveGame({ steps: this.steps, index: this.index, discussion: this.discussionClock() });
   }
 
   private discussionClock(): DiscussionClock | undefined {
-    if (this.isPaused && this.unfinishedWait) return { millisecondsLeft: this.unfinishedWait() };
-    return this.waitEndsAt === undefined ? undefined : { endsAt: this.waitEndsAt };
+    if (this.currentStep.kind === "discussion") {
+      if (this.isPaused && this.unfinishedWait) return { millisecondsLeft: this.unfinishedWait() };
+      if (this.waitEndsAt !== undefined) return { endsAt: this.waitEndsAt };
+    }
+    return this.interruptedDiscussion === undefined
+      ? undefined
+      : { millisecondsLeft: this.interruptedDiscussion };
   }
 
   private get currentStep(): Step {
@@ -157,11 +179,19 @@ export class GamePlayer {
     this.save();
     this.show(step);
     if (step.kind === "spoken") await this.narrator.say(step.text, step.clips.map(recordingUrl), signal);
-    await this.waitAfterStep(step, step.pauseAfterSeconds * 1000, signal);
+    await this.waitAfterStep(step, this.takeWaitFor(step), signal);
+  }
+
+  private takeWaitFor(step: Step): number {
+    const fullWait = step.pauseAfterSeconds * 1000;
+    if (step.kind !== "discussion") return fullWait;
+    const wait = this.interruptedDiscussion ?? fullWait;
+    this.interruptedDiscussion = undefined;
+    return wait;
   }
 
   private show(step: Step) {
-    this.screen.show(step);
+    this.screen.show(step, this.index > 0);
     if (!hasBackgroundSound(step)) this.background.fadeOut();
   }
 

@@ -3,6 +3,7 @@ import { type Picture, pictureUrl } from "../roles";
 import { element } from "./dom";
 
 interface PlayActions {
+  onBack: () => void;
   onPause: () => void;
   onSkip: () => void;
   onStop: () => void;
@@ -15,13 +16,15 @@ export class PlayScreen {
   private readonly title = element("who", HTMLElement);
   private readonly line = element("line", HTMLElement);
   private readonly clock = element("clock", HTMLElement);
+  private readonly backButton = element("back", HTMLButtonElement);
   private readonly pauseButton = element("pause", HTMLButtonElement);
   private readonly skipButton = element("skip", HTMLButtonElement);
   private readonly stopButton = element("stop", HTMLButtonElement);
   private readonly endDialog = element("end-dialog", HTMLDialogElement);
   private isGameOver = false;
 
-  constructor({ onPause, onSkip, onStop }: PlayActions) {
+  constructor({ onBack, onPause, onSkip, onStop }: PlayActions) {
+    this.backButton.onclick = onBack;
     this.pauseButton.onclick = onPause;
     this.skipButton.onclick = onSkip;
     this.stopButton.onclick = () => {
@@ -39,13 +42,15 @@ export class PlayScreen {
     this.root.hidden = !visible;
   }
 
-  show({ kind, title, text, picture }: Step) {
+  show({ kind, title, text, picture }: Step, canGoBack: boolean) {
     this.showPictureOrLamp(picture);
     this.title.textContent = title;
     this.line.textContent = text;
     this.clock.textContent = "";
 
     this.isGameOver = kind === "reveal";
+    this.backButton.disabled = !canGoBack;
+    this.backButton.hidden = this.isGameOver;
     this.pauseButton.hidden = this.isGameOver;
     this.skipButton.hidden = this.isGameOver;
     this.stopButton.textContent = this.isGameOver ? "New game" : "End game";

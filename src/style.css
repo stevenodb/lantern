@@ -213,3 +213,9 @@ dialog h2 {
 dialog .btns {
   margin-top: 20px;
 }
+#ending {
+  margin-top: 20px;
+}
+.plain:disabled {
+  opacity: 0.4;
+}

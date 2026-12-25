@@ -18,6 +18,7 @@ const narrator = new Narrator(settings);
 const background = new Background(settings);
 
 const playScreen = new PlayScreen({
+  onBack: () => player.back(),
   onPause: () => player.togglePause(),
   onSkip: () => player.skip(),
   onStop: endGame,
