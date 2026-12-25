@@ -3,6 +3,7 @@ import type { Narrator } from "./audio/narrator";
 import { ignoreFailure, sleep } from "./async";
 import { type Clip, recordingUrl, transcriptOf } from "./narration";
 import type { Step } from "./nightScript";
+import { clearSavedGame, type DiscussionClock, saveGame, type SavedGame } from "./savedGame";
 import type { PlayScreen } from "./ui/playScreen";
 
 export const WARNINGS_BY_SECONDS_LEFT: Readonly<Record<number, Clip>> = {
@@ -11,6 +12,8 @@ export const WARNINGS_BY_SECONDS_LEFT: Readonly<Record<number, Clip>> = {
 };
 
 const TICK_MS = 200;
+
+const toSeconds = (milliseconds: number) => Math.ceil(milliseconds / 1000);
 
 const hasBackgroundSound = ({ kind }: Step) => kind !== "discussion" && kind !== "reveal";
 
@@ -21,7 +24,7 @@ export class GamePlayer {
   private isPaused = false;
   private lastWarning?: Clip;
   private waitEndsAt?: number;
-  private unfinishedWait?: number;
+  private unfinishedWait?: () => number;
 
   constructor(
     private readonly narrator: Narrator,
@@ -39,7 +42,17 @@ export class GamePlayer {
     this.play((signal) => this.playFromCurrentStep(signal));
   }
 
+  /** Comes back paused, because the browser only allows sound again after a tap. */
+  restore({ steps, index, discussion }: SavedGame) {
+    this.steps = steps;
+    this.index = index;
+    this.setPaused(true);
+    this.screen.show(this.currentStep);
+    if (discussion) this.restoreDiscussion(discussion);
+  }
+
   stop() {
+    clearSavedGame();
     this.playback.abort();
     this.narrator.silencePhone();
     this.background.fadeOut();
@@ -61,9 +74,10 @@ export class GamePlayer {
 
   private pause() {
     this.setPaused(true);
-    this.unfinishedWait = this.waitEndsAt && this.waitEndsAt - Date.now();
+    this.unfinishedWait = this.millisecondsLeftFrozen();
     this.playback.abort();
     this.background.fadeOut();
+    this.save();
   }
 
   private resume() {
@@ -72,11 +86,44 @@ export class GamePlayer {
     const { unfinishedWait } = this;
     this.play(async (signal) => {
       if (unfinishedWait !== undefined) {
-        await this.waitAfterStep(this.currentStep, unfinishedWait, signal);
+        await this.waitAfterStep(this.currentStep, unfinishedWait(), signal);
         this.index++;
       }
       await this.playFromCurrentStep(signal);
     });
+  }
+
+  private millisecondsLeftFrozen(): (() => number) | undefined {
+    if (this.waitEndsAt === undefined) return undefined;
+    const millisecondsLeft = this.waitEndsAt - Date.now();
+    return () => millisecondsLeft;
+  }
+
+  private restoreDiscussion(clock: DiscussionClock) {
+    if ("millisecondsLeft" in clock) {
+      this.unfinishedWait = () => clock.millisecondsLeft;
+      this.showTimeLeft(clock.millisecondsLeft);
+    } else {
+      this.unfinishedWait = () => clock.endsAt - Date.now();
+      this.play((signal) => this.keepClockRunning(clock.endsAt, signal));
+    }
+  }
+
+  private async keepClockRunning(endsAt: number, signal: AbortSignal) {
+    while (true) {
+      this.showTimeLeft(endsAt - Date.now());
+      await sleep(TICK_MS, signal);
+    }
+  }
+
+  private save() {
+    const discussion = this.currentStep.kind === "discussion" ? this.discussionClock() : undefined;
+    saveGame({ steps: this.steps, index: this.index, discussion });
+  }
+
+  private discussionClock(): DiscussionClock | undefined {
+    if (this.isPaused && this.unfinishedWait) return { millisecondsLeft: this.unfinishedWait() };
+    return this.waitEndsAt === undefined ? undefined : { endsAt: this.waitEndsAt };
   }
 
   private get currentStep(): Step {
@@ -102,10 +149,12 @@ export class GamePlayer {
       this.index++;
     }
     this.show(this.currentStep);
+    clearSavedGame();
   }
 
   private async playStep(step: Step, signal: AbortSignal) {
     this.waitEndsAt = undefined;
+    this.save();
     this.show(step);
     if (step.kind === "spoken") await this.narrator.say(step.text, step.clips.map(recordingUrl), signal);
     await this.waitAfterStep(step, step.pauseAfterSeconds * 1000, signal);
@@ -119,14 +168,18 @@ export class GamePlayer {
   private async waitAfterStep(step: Step, milliseconds: number, signal: AbortSignal) {
     const end = Date.now() + milliseconds;
     this.waitEndsAt = end;
+    this.save();
     for (let left = milliseconds; left > 0; left = end - Date.now()) {
       if (step.kind === "discussion") {
-        const secondsLeft = Math.ceil(left / 1000);
-        this.screen.showClock(secondsLeft);
-        this.warnOnce(secondsLeft, signal);
+        this.showTimeLeft(left);
+        this.warnOnce(toSeconds(left), signal);
       }
       await sleep(Math.min(TICK_MS, left), signal);
     }
+  }
+
+  private showTimeLeft(milliseconds: number) {
+    this.screen.showClock(Math.max(0, toSeconds(milliseconds)));
   }
 
   private warnOnce(secondsLeft: number, signal: AbortSignal) {

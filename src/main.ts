@@ -5,6 +5,7 @@ import { Narrator } from "./audio/narrator";
 import { GamePlayer, WARNINGS_BY_SECONDS_LEFT } from "./gamePlayer";
 import { recordingUrl } from "./narration";
 import { nightScript, type Step } from "./nightScript";
+import { loadSavedGame, type SavedGame } from "./savedGame";
 import { keepScreenOn, letScreenSleep } from "./screenLock";
 import { loadSettings, NO_BACKGROUND_SOUND, usesRecordedNarrator } from "./settings";
 import { PlayScreen } from "./ui/playScreen";
@@ -32,17 +33,30 @@ const setupScreen = new SetupScreen(settings, {
 function beginNight() {
   stopVoiceTest();
   clearTimeout(soundPreview);
-  unlockAudioDuringTap();
-  narrator.unlockPhoneVoiceDuringTap();
-
   const night = nightScript(settings);
-  if (usesRecordedNarrator(settings)) preloadRecordings(night);
+  prepareSoundDuringTap(night);
+  showPlayScreen();
+  player.start(night);
+}
 
+function restoreGame(game: SavedGame) {
+  const beforeAnyButtonReacts = { capture: true, once: true };
+  document.addEventListener("click", () => prepareSoundDuringTap(game.steps), beforeAnyButtonReacts);
+  showPlayScreen();
+  player.restore(game);
+}
+
+function showPlayScreen() {
   setupScreen.isVisible = false;
   playScreen.isVisible = true;
   scrollTo(0, 0);
   keepScreenOn();
-  player.start(night);
+}
+
+function prepareSoundDuringTap(night: Step[]) {
+  unlockAudioDuringTap();
+  narrator.unlockPhoneVoiceDuringTap();
+  if (usesRecordedNarrator(settings)) preloadRecordings(night);
 }
 
 function endGame() {
@@ -100,6 +114,9 @@ function resumeAfterReturningToGame() {
 function enableOfflineUse() {
   navigator.serviceWorker?.register("sw.js").catch(ignoreFailure);
 }
+
+const savedGame = loadSavedGame();
+if (savedGame) restoreGame(savedGame);
 
 document.addEventListener("visibilitychange", resumeAfterReturningToGame);
 if (import.meta.env.PROD) enableOfflineUse();

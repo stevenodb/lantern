@@ -1,0 +1,135 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { Background } from "../src/audio/background";
+import type { Narrator } from "../src/audio/narrator";
+import { GamePlayer } from "../src/gamePlayer";
+import { nightScript } from "../src/nightScript";
+import { loadSavedGame } from "../src/savedGame";
+import { defaultSettings } from "../src/settings";
+import type { PlayScreen } from "../src/ui/playScreen";
+
+const SECOND = 1000;
+
+const night = nightScript({
+  ...defaultSettings(),
+  cards: { seer: 1 },
+  secondsToAct: 8,
+  secondsBetweenCalls: 2,
+  discussionMinutes: 5,
+});
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  const stored = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => stored.set(key, value),
+    removeItem: (key: string) => stored.delete(key),
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+function openPage() {
+  const page = { title: "", clock: "", paused: false, spoken: [] as string[] };
+  const narrator = { say: async (text: string) => void page.spoken.push(text), silencePhone: () => {} };
+  const background = { fadeIn: () => {}, fadeOut: () => {} };
+  const screen = {
+    show: (step: { title: string }) => (page.title = step.title),
+    showClock: (seconds: number) => (page.clock = `${seconds}s`),
+    showPaused: (paused: boolean) => (page.paused = paused),
+  };
+  const player = new GamePlayer(
+    narrator as unknown as Narrator,
+    background as unknown as Background,
+    screen as unknown as PlayScreen,
+  );
+  return { page, player };
+}
+
+function refresh(old: GamePlayer) {
+  (old as unknown as { playback: AbortController }).playback.abort();
+  const opened = openPage();
+  const saved = loadSavedGame();
+  if (saved) opened.player.restore(saved);
+  return { ...opened, saved };
+}
+
+async function startAndPlayUntil(title: string) {
+  const opened = openPage();
+  opened.player.start(night);
+  while (opened.page.title !== title) await vi.advanceTimersByTimeAsync(100);
+  return opened;
+}
+
+it("comes back paused at the same step, and reads its line again on resume", async () => {
+  const { player } = await startAndPlayUntil("Seer");
+  await vi.advanceTimersByTimeAsync(3 * SECOND);
+
+  const after = refresh(player);
+  await vi.advanceTimersByTimeAsync(60 * SECOND);
+  expect(after.page).toMatchObject({ title: "Seer", paused: true, spoken: [] });
+
+  after.player.togglePause();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(after.page.paused).toBe(false);
+  expect(after.page.spoken).toEqual([expect.stringMatching(/^Seer, wake up/)]);
+});
+
+it("keeps the discussion clock running through a refresh", async () => {
+  const { player } = await startAndPlayUntil("Discuss");
+  await vi.advanceTimersByTimeAsync(100 * SECOND);
+
+  const after = refresh(player);
+  await vi.advanceTimersByTimeAsync(50 * SECOND);
+  expect(after.page).toMatchObject({ title: "Discuss", paused: true });
+  expect(parseInt(after.page.clock)).toBeCloseTo(150, -1);
+
+  after.player.togglePause();
+  await vi.advanceTimersByTimeAsync(151 * SECOND);
+  expect(after.page.spoken).toEqual([
+    "One minute remaining.",
+    "Only 30 seconds left.",
+    expect.stringMatching(/vote!$/),
+  ]);
+});
+
+it("goes straight to the vote if the discussion ended in the meantime", async () => {
+  const { player } = await startAndPlayUntil("Discuss");
+  const after = refresh(player);
+  await vi.advanceTimersByTimeAsync(20 * 60 * SECOND);
+  expect(after.page).toMatchObject({ title: "Discuss", clock: "0s", spoken: [] });
+
+  after.player.togglePause();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(after.page.spoken).toEqual([expect.stringMatching(/vote!$/)]);
+});
+
+it("keeps a discussion paused that was paused before the refresh", async () => {
+  const { player } = await startAndPlayUntil("Discuss");
+  await vi.advanceTimersByTimeAsync(100 * SECOND);
+  player.togglePause();
+
+  const first = refresh(player);
+  await vi.advanceTimersByTimeAsync(500 * SECOND);
+  const second = refresh(first.player);
+  expect(parseInt(second.page.clock)).toBeCloseTo(200, -1);
+  expect(second.page).toMatchObject({ title: "Discuss", paused: true });
+});
+
+it("survives a second refresh without resuming", async () => {
+  const { player } = await startAndPlayUntil("Seer");
+  const second = refresh(refresh(player).player);
+  expect(second.page).toMatchObject({ title: "Seer", paused: true });
+});
+
+it("forgets the game once it is ended or finished", async () => {
+  const ended = await startAndPlayUntil("Seer");
+  ended.player.stop();
+  expect(refresh(ended.player).saved).toBeUndefined();
+
+  const finished = await startAndPlayUntil("Reveal");
+  expect(refresh(finished.player).saved).toBeUndefined();
+});

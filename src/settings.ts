@@ -1,4 +1,5 @@
 import { ROLE_IDS, type RoleId } from "./roles";
+import { isRecord, readIfAllowed, writeIfAllowed } from "./storage";
 
 export const RECORDED_NARRATOR = "";
 export const PHONE_DEFAULT_VOICE = "phone";
@@ -38,16 +39,17 @@ export const hasAny = (settings: Settings, ...roles: RoleId[]) =>
 export const usesRecordedNarrator = (settings: Settings) => settings.voice === RECORDED_NARRATOR;
 
 const STORAGE_KEY = "lantern";
+const onThisDevice = () => localStorage;
 
 export function loadSettings(): Settings {
-  const stored = readStorageIfAllowed();
+  const stored = readIfAllowed(onThisDevice, STORAGE_KEY);
   return isRecord(stored) ? restore(stored, defaultSettings()) : defaultSettings();
 }
 
 // The first version chose these stored names, and saved some numbers as text.
 // Renaming them would lose people's saved settings.
 export function saveSettings(settings: Settings) {
-  writeStorageIfAllowed({
+  writeIfAllowed(onThisDevice, STORAGE_KEY, {
     players: settings.players,
     counts: settings.cards,
     lone: settings.loneWolfMayLook,
@@ -82,9 +84,6 @@ function restoreCards(counts: Record<string, unknown>): Cards {
   return cards;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
 function numberOr(value: unknown, fallback: number): number {
   const isText = typeof value === "string" && value !== "";
   const number = isText ? Number(value) : value;
@@ -94,19 +93,3 @@ function numberOr(value: unknown, fallback: number): number {
 const booleanOr = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
 
 const stringOr = (value: unknown, fallback: string) => (typeof value === "string" ? value : fallback);
-
-function readStorageIfAllowed(): unknown {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
-  } catch {
-    return undefined;
-  }
-}
-
-function writeStorageIfAllowed(value: object) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-  } catch {
-    return;
-  }
-}
