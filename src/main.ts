@@ -1,7 +1,7 @@
 import { ignoreFailure } from "./async";
 import { Background } from "./audio/background";
 import { loadSound, playSound, resumeAudioIfStarted, unlockAudioDuringTap } from "./audio/engine";
-import { Narrator, usesRecordedNarrator } from "./audio/narrator";
+import { Narrator } from "./audio/narrator";
 import { GamePlayer, WARNINGS_BY_SECONDS_LEFT } from "./gamePlayer";
 import { recordingUrl } from "./narration";
 import { nightScript, type Step } from "./nightScript";
@@ -14,7 +14,7 @@ import { SetupScreen } from "./ui/setupScreen";
 const SOUND_PREVIEW_MS = 4000;
 
 const settings = loadSettings();
-const narrator = new Narrator(settings);
+const narrator = new Narrator();
 const background = new Background(settings);
 
 const playScreen = new PlayScreen({
@@ -28,11 +28,11 @@ const setupScreen = new SetupScreen(settings, {
   onTap: playTapSound,
   onSoundChanged: previewBackgroundSound,
   onStart: beginNight,
-  onTestVoice: testVoice,
+  onTestSound: testSound,
 });
 
 function beginNight() {
-  stopVoiceTest();
+  stopSoundTest();
   clearTimeout(soundPreview);
   const night = nightScript(settings);
   prepareSoundDuringTap(night);
@@ -56,8 +56,8 @@ function showPlayScreen() {
 
 function prepareSoundDuringTap(night: Step[]) {
   unlockAudioDuringTap();
-  narrator.unlockPhoneVoiceDuringTap();
-  if (usesRecordedNarrator(settings)) preloadRecordings(night);
+  narrator.unlockBackupVoiceDuringTap();
+  preloadRecordings(night);
 }
 
 function endGame() {
@@ -90,20 +90,20 @@ function previewBackgroundSound() {
   soundPreview = window.setTimeout(() => background.fadeOut(), SOUND_PREVIEW_MS);
 }
 
-let voiceTest = new AbortController();
+let soundTest = new AbortController();
 
-function testVoice() {
-  stopVoiceTest();
+function testSound() {
+  stopSoundTest();
   unlockAudioDuringTap();
-  voiceTest = new AbortController();
+  soundTest = new AbortController();
   narrator
-    .say("The lantern is lit. Can everyone hear me?", [recordingUrl("random_7")], voiceTest.signal)
+    .say("I know who the werewolves are.", [recordingUrl("random_7")], soundTest.signal)
     .catch(ignoreFailure);
 }
 
-function stopVoiceTest() {
-  voiceTest.abort();
-  narrator.silencePhone();
+function stopSoundTest() {
+  soundTest.abort();
+  narrator.silenceBackupVoice();
 }
 
 function resumeAfterReturningToGame() {

@@ -34,7 +34,7 @@ afterEach(() => {
 
 function openPage() {
   const page = { title: "", canGoBack: false, clock: "", paused: false, spoken: [] as string[] };
-  const narrator = { say: async (text: string) => void page.spoken.push(text), silencePhone: () => {} };
+  const narrator = { say: async (text: string) => void page.spoken.push(text), silenceBackupVoice: () => {} };
   const background = { fadeIn: () => {}, fadeOut: () => {} };
   const screen = {
     show: (step: { title: string }, canGoBack: boolean) => {

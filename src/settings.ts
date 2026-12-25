@@ -1,8 +1,6 @@
 import { ROLE_IDS, type RoleId } from "./roles";
 import { isRecord, readIfAllowed, writeIfAllowed } from "./storage";
 
-export const RECORDED_NARRATOR = "";
-export const PHONE_DEFAULT_VOICE = "phone";
 export const NO_BACKGROUND_SOUND = "";
 
 export type Cards = Partial<Record<RoleId, number>>;
@@ -16,7 +14,6 @@ export interface Settings {
   secondsToAct: number;
   secondsBetweenCalls: number;
   discussionMinutes: number;
-  voice: string;
 }
 
 export const defaultSettings = (): Settings => ({
@@ -28,7 +25,6 @@ export const defaultSettings = (): Settings => ({
   secondsToAct: 8,
   secondsBetweenCalls: 2,
   discussionMinutes: 5,
-  voice: RECORDED_NARRATOR,
 });
 
 export const copiesOf = (settings: Settings, role: RoleId) => settings.cards[role] ?? 0;
@@ -56,7 +52,6 @@ export function saveSettings(settings: Settings) {
     pace: settings.secondsToAct,
     gap: settings.secondsBetweenCalls,
     talk: settings.discussionMinutes,
-    voice: settings.voice,
   });
 }
 
@@ -70,7 +65,6 @@ function restore(stored: Record<string, unknown>, fallback: Settings): Settings 
     secondsToAct: numberOr(stored.pace, fallback.secondsToAct),
     secondsBetweenCalls: numberOr(stored.gap, fallback.secondsBetweenCalls),
     discussionMinutes: numberOr(stored.talk, fallback.discussionMinutes),
-    voice: stringOr(stored.voice, fallback.voice),
   };
 }
 

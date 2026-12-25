@@ -1,14 +1,6 @@
-import { englishPhoneVoices, phoneSpeech, usesRecordedNarrator } from "../audio/narrator";
 import { isDaybreak, pictureUrl, ROLE_IDS, ROLES, type RoleId } from "../roles";
 import { canKeepScreenOn } from "../screenLock";
-import {
-  copiesOf,
-  hasAny,
-  PHONE_DEFAULT_VOICE,
-  RECORDED_NARRATOR,
-  saveSettings,
-  type Settings,
-} from "../settings";
+import { copiesOf, hasAny, saveSettings, type Settings } from "../settings";
 import { create, element } from "./dom";
 import { Stepper } from "./stepper";
 
@@ -16,7 +8,7 @@ interface SetupActions {
   onTap: () => void;
   onSoundChanged: () => void;
   onStart: () => void;
-  onTestVoice: () => void;
+  onTestSound: () => void;
 }
 
 type NumberSetting = "players" | "secondsToAct" | "secondsBetweenCalls" | "discussionMinutes";
@@ -25,7 +17,6 @@ export class SetupScreen {
   private readonly root = element("setup", HTMLElement);
   private readonly startButton = element("start", HTMLButtonElement);
   private readonly status = element("status", HTMLElement);
-  private readonly voiceSelect = element("voice", HTMLSelectElement);
   private readonly steppers: Stepper[] = [];
 
   constructor(
@@ -40,13 +31,12 @@ export class SetupScreen {
     this.bindCheckbox("lone", "loneWolfMayLook");
     this.bindCheckbox("quick", "shortCalls");
     this.bindSoundSelect();
-    this.bindVoiceSelect();
 
     element("clear", HTMLButtonElement).onclick = () => {
       settings.cards = {};
       this.settingsChanged();
     };
-    element("test", HTMLButtonElement).onclick = actions.onTestVoice;
+    element("test", HTMLButtonElement).onclick = actions.onTestSound;
     this.startButton.onclick = actions.onStart;
     element("awake", HTMLElement).hidden = canKeepScreenOn;
 
@@ -140,24 +130,6 @@ export class SetupScreen {
       this.settingsChanged();
       this.actions.onSoundChanged();
     };
-  }
-
-  private bindVoiceSelect() {
-    this.listVoices();
-    if (phoneSpeech) phoneSpeech.onvoiceschanged = () => this.listVoices();
-    this.voiceSelect.onchange = () => {
-      this.settings.voice = this.voiceSelect.value;
-      this.settingsChanged();
-    };
-  }
-
-  private listVoices() {
-    this.voiceSelect.replaceChildren(
-      new Option("Recorded narrator", RECORDED_NARRATOR),
-      new Option(phoneSpeech ? "Phone default" : "Phone voice not available", PHONE_DEFAULT_VOICE),
-      ...englishPhoneVoices().map(({ name, lang, voiceURI }) => new Option(`${name} (${lang})`, voiceURI)),
-    );
-    this.voiceSelect.value = usesRecordedNarrator(this.settings) ? RECORDED_NARRATOR : this.settings.voice;
   }
 }
 

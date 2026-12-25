@@ -58,7 +58,7 @@ export class GamePlayer {
   stop() {
     clearSavedGame();
     this.playback.abort();
-    this.narrator.silencePhone();
+    this.narrator.silenceBackupVoice();
     this.background.fadeOut();
   }
 
