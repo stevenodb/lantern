@@ -17,9 +17,14 @@ export interface Settings {
   discussionMinutes: number;
 }
 
+export const DEFAULT_CARDS: Record<CardSet, Cards> = {
+  "one-night": { wolf: 2, seer: 1, robber: 1, trouble: 1, villager: 1 },
+  daybreak: { alpha: 1, mystic: 1, apprentice: 1, witch: 1, idiot: 1, revealer: 1 },
+};
+
 export const defaultSettings = (): Settings => ({
   players: 3,
-  cards: { alpha: 1, mystic: 1, apprentice: 1, witch: 1, idiot: 1, revealer: 1 },
+  cards: { ...DEFAULT_CARDS["one-night"] },
   visibleSets: { "one-night": true, daybreak: true },
   loneWolfMayLook: true,
   backgroundSound: "fire",

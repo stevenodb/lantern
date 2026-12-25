@@ -21,19 +21,36 @@
         <div>Players</div>
         <div class="step" id="players"></div>
       </div>
-      <div class="sets" role="group" aria-label="Cards to show">
+      <div class="sets-title">
+        <h2 id="sets-title">Card sets</h2>
+        <small>Tap to show or hide</small>
+      </div>
+      <div class="sets" role="group" aria-labelledby="sets-title">
         <button class="plain" id="show-one-night"></button>
         <button class="plain" id="show-daybreak"></button>
       </div>
       <section id="one-night" aria-labelledby="one-night-title">
-        <h2 id="one-night-title">One Night</h2>
+        <div class="set-header">
+          <h3 id="one-night-title">One Night</h3>
+          <button class="plain small" id="default-one-night" aria-label="Select the default One Night cards">
+            Default
+          </button>
+          <button class="plain small" id="clear-one-night" aria-label="Clear the One Night cards">
+            Clear
+          </button>
+        </div>
         <div class="cards" id="one-night-cards"></div>
       </section>
       <section id="daybreak" aria-labelledby="daybreak-title">
-        <h2 id="daybreak-title">Daybreak</h2>
+        <div class="set-header">
+          <h3 id="daybreak-title">Daybreak</h3>
+          <button class="plain small" id="default-daybreak" aria-label="Select the default Daybreak cards">
+            Default
+          </button>
+          <button class="plain small" id="clear-daybreak" aria-label="Clear the Daybreak cards">Clear</button>
+        </div>
         <div class="cards" id="daybreak-cards"></div>
       </section>
-      <p><button class="plain" id="clear">Clear all cards</button></p>
       <h2>Night settings</h2>
       <p id="awake" hidden>
         Turn off Auto-Lock on this phone while you play. This page can't keep the screen on, and the night

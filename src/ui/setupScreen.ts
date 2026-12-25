@@ -2,8 +2,7 @@ import { CARD_SETS, ROLE_IDS } from "../roles";
 import { canKeepScreenOn } from "../screenLock";
 import { cardsNeeded, copiesOf, hasAny, saveSettings, type Settings } from "../settings";
 import { showCardGuide } from "./cardGuide";
-import { CardPicker } from "./cardPicker";
-import { CardSetToggle } from "./cardSetToggle";
+import { CardSetPanel } from "./cardSetPanel";
 import { element } from "./dom";
 import { Stepper } from "./stepper";
 
@@ -21,7 +20,7 @@ export class SetupScreen {
   private readonly startButton = element("start", HTMLButtonElement);
   private readonly explainButton = element("explain", HTMLButtonElement);
   private readonly steppers: Stepper[] = [];
-  private readonly setToggles: CardSetToggle[];
+  private readonly cardSets: CardSetPanel[];
 
   constructor(
     private readonly settings: Settings,
@@ -35,11 +34,9 @@ export class SetupScreen {
     this.bindCheckbox("quick", "shortCalls");
     this.bindSoundSelect();
 
-    this.setToggles = CARD_SETS.map(
-      (set) => new CardSetToggle(set, settings, () => this.settingsChangedByTap()),
+    this.cardSets = CARD_SETS.map(
+      (set) => new CardSetPanel(set, settings, () => this.settingsChangedByTap()),
     );
-    const cardPicker = new CardPicker(settings, () => this.settingsChangedByTap());
-    element("clear", HTMLButtonElement).onclick = () => cardPicker.clear();
     element("test", HTMLButtonElement).onclick = actions.onTestSound;
     this.startButton.onclick = actions.onDeal;
     this.explainButton.onclick = () => showCardGuide(settings);
@@ -67,7 +64,7 @@ export class SetupScreen {
   }
 
   private refresh() {
-    for (const control of [...this.steppers, ...this.setToggles]) control.refresh();
+    for (const control of [...this.steppers, ...this.cardSets]) control.refresh();
     const change = deckChangeNeeded(this.settings);
     this.startButton.textContent = change ?? "Deal the cards";
     this.startButton.disabled = change !== undefined;

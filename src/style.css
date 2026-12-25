@@ -35,7 +35,7 @@ h1 {
   margin: 0;
 }
 h2 {
-  font-size: 18px;
+  font-size: 20px;
   margin: 28px 0 8px;
 }
 p {
@@ -301,7 +301,6 @@ dialog .btns {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 16px;
 }
 .sets .plain {
   padding-inline: 8px;
@@ -334,4 +333,33 @@ dialog .btns {
 }
 #deck-tip {
   text-align: center;
+}
+.set-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 10px;
+}
+.set-header h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+}
+.small {
+  min-height: 40px;
+  padding: 6px 14px;
+  color: var(--dim);
+  font-size: 15px;
+}
+.sets-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 28px 0 8px;
+}
+.sets-title h2 {
+  margin: 0;
+}
+.sets-title small {
+  color: var(--dim);
 }
