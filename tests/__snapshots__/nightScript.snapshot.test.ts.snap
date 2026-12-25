@@ -1,0 +1,473 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tells the same night as before: Doppelgänger with nothing to do at once 1`] = `
+"Get ready: Look at your own card, then set it face down in front of you.
+    silent, then 8s, showing lamp
+Lantern out: Everyone, close your eyes.
+    everyone_close, then 3s, showing lamp
+Doppelgänger: Doppelgänger, wake up and look at another player's card. You are now that role.
+    doppelganger_verb_wake, then 8s, showing doppelganger
+Doppelgänger: If you are now a Minion, keep your eyes open, otherwise close them. Werewolves, stick out your thumb so the Doppelgänger Minion can see who you are.
+    doppelganger_minion, then 8s, showing doppelganger
+Werewolves: Werewolves, put your thumb away.
+    doppelganger_ww_thumb, then 1s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Werewolves: Werewolves, wake up and look for other werewolves.
+    werewolf_wake, then 8s, showing werewolf
+Werewolves: If there is only one werewolf, you may look at a card from the center.
+    werewolf_lonewolf_option, then 8s, showing werewolf
+Werewolves: Werewolves, close your eyes.
+    werewolf_close, then 2s, showing werewolf
+Minion: Minion, wake up. Werewolves, stick out your thumb so the Minion can see who you are.
+    minion_wake, then 8s, showing minion
+Minion: Werewolves, put your thumb away. Minion, close your eyes.
+    minion_thumb + minion_close, then 2s, showing minion
+Insomniac: Insomniac, wake up and look at your card.
+    insomniac_wake, then 8s, showing insomniac
+Insomniac: Insomniac, close your eyes.
+    insomniac_close, then 2s, showing insomniac
+Doppelgänger: Doppelgänger, if you viewed the Insomniac card, wake up and look at your card.
+    doppelganger_insomniac, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Eyes shut: Everyone, keep your eyes closed and reach out and move your card around slightly.
+    everyone_wiggle, then 4s, showing wiggle
+Lantern lit: Everyone, wake up!
+    everyone_wake, then 0s, showing lamp
+Discuss: Who do you trust?
+    discussion, then 300s, showing lamp
+Vote: Time is up, everyone. Three, two, one, vote!
+    everyone_timeisup_321vote, then 0s, showing lamp
+Reveal: Turn over the cards and see who won.
+    reveal, then 0s, showing lamp"
+`;
+
+exports[`tells the same night as before: every role 1`] = `
+"Get ready: Look at your own card, then set it face down in front of you.
+    silent, then 8s, showing lamp
+Lantern out: Everyone, close your eyes.
+    everyone_close, then 3s, showing lamp
+Sentinel: Sentinel, wake up. You may place a shield token on any player's card except your own.
+    sentinel_wake, then 8s, showing sentinel
+Sentinel: Sentinel, close your eyes.
+    sentinel_close, then 2s, showing sentinel
+Doppelgänger: Doppelgänger, wake up and look at another player's card. You are now that role. If your new role has a night action, do it now.
+    doppelganger_wake, then 8s, showing doppelganger
+Doppelgänger: If your new role has a night action, do it now.
+    silent, then 8s, showing doppelganger
+Doppelgänger: If you are now a Minion, keep your eyes open, otherwise close them. Werewolves, stick out your thumb so the Doppelgänger Minion can see who you are.
+    doppelganger_minion, then 8s, showing doppelganger
+Werewolves: Werewolves, put your thumb away.
+    doppelganger_ww_thumb, then 1s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Werewolves: Werewolves, except for the Dream Wolf, wake up and look for other werewolves. Dream Wolf, stick out your thumb.
+    werewolf_dreamwolf_wake, then 8s, showing werewolf
+Werewolves: If there is only one werewolf, you may look at a card from the center.
+    werewolf_lonewolf_option, then 8s, showing werewolf
+Werewolves: Dream Wolf, put your thumb away! Werewolves, close your eyes.
+    werewolf_dreamwolf_thumb + werewolf_close, then 2s, showing werewolf
+Alpha Wolf: Alpha Wolf, wake up and exchange the center werewolf card with any other player's card.
+    alphawolf_wake, then 8s, showing alphawolf
+Alpha Wolf: Alpha Wolf, close your eyes.
+    alphawolf_close, then 2s, showing alphawolf
+Mystic Wolf: Mystic Wolf, wake up. You may look at another player's card.
+    mysticwolf_wake, then 8s, showing mysticwolf
+Mystic Wolf: Mystic Wolf, close your eyes.
+    mysticwolf_close, then 2s, showing mysticwolf
+Minion: Minion, wake up. Werewolves, stick out your thumb so the Minion can see who you are.
+    minion_wake, then 8s, showing minion
+Minion: Werewolves, put your thumb away. Minion, close your eyes.
+    minion_thumb + minion_close, then 2s, showing minion
+Masons: Masons, wake up and look for the other Mason.
+    mason_wake, then 8s, showing mason
+Masons: Masons, close your eyes.
+    mason_close, then 2s, showing mason
+Seer: Seer, wake up. You may look at another player's card or two of the center cards.
+    seer_wake, then 8s, showing seer
+Seer: Seer, close your eyes.
+    seer_close, then 2s, showing seer
+Apprentice Seer: Apprentice Seer, wake up. You may look at one of the center cards.
+    appseer_wake, then 8s, showing appseer
+Apprentice Seer: Apprentice Seer, close your eyes.
+    appseer_close, then 2s, showing appseer
+Paranormal Investigator: Paranormal Investigator, wake up. You may look at up to two cards of other players. If you see a werewolf or a tanner, you can no longer look at any cards, and you become a werewolf or a tanner.
+    pi_wake, then 8s, showing pi
+Paranormal Investigator: Paranormal Investigator, close your eyes.
+    pi_close, then 2s, showing pi
+Robber: Robber, wake up. You may exchange your card with another player's card and then view your new card.
+    robber_wake, then 8s, showing robber
+Robber: Robber, close your eyes.
+    robber_close, then 2s, showing robber
+Witch: Witch, wake up. You may look at one of the center cards. If you do, you must exchange that card with any player's card.
+    witch_wake, then 8s, showing witch
+Witch: Witch, close your eyes.
+    witch_close, then 2s, showing witch
+Troublemaker: Troublemaker, wake up. You may exchange cards between two other players.
+    troublemaker_wake, then 8s, showing troublemaker
+Troublemaker: Troublemaker, close your eyes.
+    troublemaker_close, then 2s, showing troublemaker
+Village Idiot: Village Idiot, wake up. You may move everyone's card except your own to the left or to the right.
+    vidiot_wake, then 8s, showing vidiot
+Village Idiot: Village Idiot, close your eyes.
+    vidiot_close, then 2s, showing vidiot
+Drunk: Drunk, wake up and exchange your card with a card from the center.
+    drunk_wake, then 8s, showing drunk
+Drunk: Drunk, close your eyes.
+    drunk_close, then 2s, showing drunk
+Insomniac: Insomniac, wake up and look at your card.
+    insomniac_wake, then 8s, showing insomniac
+Insomniac: Insomniac, close your eyes.
+    insomniac_close, then 2s, showing insomniac
+Doppelgänger: Doppelgänger, if you viewed the Insomniac card, wake up and look at your card.
+    doppelganger_insomniac, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Revealer: Revealer, wake up. You may turn any other player's card face up. If the card you reveal is a werewolf or a tanner, turn it back over, face down.
+    revealer_wake, then 8s, showing revealer
+Revealer: Revealer, close your eyes.
+    revealer_close, then 2s, showing revealer
+Doppelgänger: Doppelgänger, if you viewed the Revealer card, wake up. You may turn any other player's card face up. If the card you reveal is a werewolf or a tanner, turn it back over, face down.
+    doppelganger_revealer, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Curator: Curator, wake up. You may place an artifact token face down on any player's card.
+    curator_wake, then 8s, showing curator
+Curator: Curator, close your eyes.
+    curator_close, then 2s, showing curator
+Doppelgänger: Doppelgänger, if you viewed the Curator card, wake up. You may place an artifact token face down on any player's card that does not already have one.
+    doppelganger_curator, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Eyes shut: Everyone, keep your eyes closed and reach out and move your card around slightly.
+    everyone_wiggle, then 4s, showing wiggle
+Lantern lit: Everyone, wake up!
+    everyone_wake, then 0s, showing lamp
+Discuss: Who do you trust?
+    discussion, then 300s, showing lamp
+Vote: Time is up, everyone. Three, two, one, vote!
+    everyone_timeisup_321vote, then 0s, showing lamp
+Reveal: Turn over the cards and see who won.
+    reveal, then 0s, showing lamp"
+`;
+
+exports[`tells the same night as before: every role, short calls 1`] = `
+"Get ready: Look at your own card, then set it face down in front of you.
+    silent, then 8s, showing lamp
+Lantern out: Everyone, close your eyes.
+    everyone_close, then 3s, showing lamp
+Sentinel: Sentinel, wake up.
+    expert_sentinel_wake, then 8s, showing sentinel
+Sentinel: Sentinel, close your eyes.
+    sentinel_close, then 2s, showing sentinel
+Doppelgänger: Doppelgänger, wake up!
+    expert_doppelganger_wake, then 8s, showing doppelganger
+Doppelgänger: If your new role has a night action, do it now.
+    silent, then 8s, showing doppelganger
+Doppelgänger: If you are now a Minion, keep your eyes open, otherwise close them. Werewolves, stick out your thumb so the Doppelgänger Minion can see who you are.
+    doppelganger_minion, then 8s, showing doppelganger
+Werewolves: Werewolves, put your thumb away.
+    doppelganger_ww_thumb, then 1s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Werewolves: Werewolves, except for the Dream Wolf, wake up and look for other werewolves. Dream Wolf, stick out your thumb.
+    werewolf_dreamwolf_wake, then 8s, showing werewolf
+Werewolves: If there is only one werewolf, you may look at a card from the center.
+    werewolf_lonewolf_option, then 8s, showing werewolf
+Werewolves: Dream Wolf, put your thumb away! Werewolves, close your eyes.
+    werewolf_dreamwolf_thumb + werewolf_close, then 2s, showing werewolf
+Alpha Wolf: Alpha Wolf, wake up.
+    expert_alphawolf_wake, then 8s, showing alphawolf
+Alpha Wolf: Alpha Wolf, close your eyes.
+    alphawolf_close, then 2s, showing alphawolf
+Mystic Wolf: Mystic Wolf, wake up.
+    expert_mysticwolf_wake, then 8s, showing mysticwolf
+Mystic Wolf: Mystic Wolf, close your eyes.
+    mysticwolf_close, then 2s, showing mysticwolf
+Minion: Minion, wake up. Werewolves, stick out your thumb so the Minion can see who you are.
+    minion_wake, then 8s, showing minion
+Minion: Werewolves, put your thumb away. Minion, close your eyes.
+    minion_thumb + minion_close, then 2s, showing minion
+Masons: Masons, wake up.
+    expert_mason_wake, then 8s, showing mason
+Masons: Masons, close your eyes.
+    mason_close, then 2s, showing mason
+Seer: Seer, wake up.
+    expert_seer_wake, then 8s, showing seer
+Seer: Seer, close your eyes.
+    seer_close, then 2s, showing seer
+Apprentice Seer: Apprentice Seer, wake up.
+    expert_appseer_wake, then 8s, showing appseer
+Apprentice Seer: Apprentice Seer, close your eyes.
+    appseer_close, then 2s, showing appseer
+Paranormal Investigator: Paranormal Investigator, wake up.
+    expert_pi_wake, then 8s, showing pi
+Paranormal Investigator: Paranormal Investigator, close your eyes.
+    pi_close, then 2s, showing pi
+Robber: Robber, wake up.
+    expert_robber_wake, then 8s, showing robber
+Robber: Robber, close your eyes.
+    robber_close, then 2s, showing robber
+Witch: Witch, wake up.
+    expert_witch_wake, then 8s, showing witch
+Witch: Witch, close your eyes.
+    witch_close, then 2s, showing witch
+Troublemaker: Troublemaker, wake up.
+    expert_troublemaker_wake, then 8s, showing troublemaker
+Troublemaker: Troublemaker, close your eyes.
+    troublemaker_close, then 2s, showing troublemaker
+Village Idiot: Village Idiot, wake up.
+    expert_vidiot_wake, then 8s, showing vidiot
+Village Idiot: Village Idiot, close your eyes.
+    vidiot_close, then 2s, showing vidiot
+Drunk: Drunk, wake up.
+    expert_drunk_wake, then 8s, showing drunk
+Drunk: Drunk, close your eyes.
+    drunk_close, then 2s, showing drunk
+Insomniac: Insomniac, wake up.
+    expert_insomniac_wake, then 8s, showing insomniac
+Insomniac: Insomniac, close your eyes.
+    insomniac_close, then 2s, showing insomniac
+Doppelgänger: Doppelgänger, if you viewed the Insomniac card, wake up.
+    expert_doppelganger_insomniac, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Revealer: Revealer, wake up.
+    expert_revealer_wake, then 8s, showing revealer
+Revealer: Revealer, close your eyes.
+    revealer_close, then 2s, showing revealer
+Doppelgänger: Doppelgänger, if you viewed the Revealer card, wake up.
+    expert_doppelganger_revealer, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Curator: Curator, wake up.
+    expert_curator_wake, then 8s, showing curator
+Curator: Curator, close your eyes.
+    curator_close, then 2s, showing curator
+Doppelgänger: Doppelgänger, if you viewed the Curator card, wake up.
+    expert_doppelganger_curator, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Eyes shut: Everyone, keep your eyes closed and reach out and move your card around slightly.
+    everyone_wiggle, then 4s, showing wiggle
+Lantern lit: Everyone, wake up!
+    everyone_wake, then 0s, showing lamp
+Discuss: Who do you trust?
+    discussion, then 300s, showing lamp
+Vote: Time is up, everyone. Three, two, one, vote!
+    everyone_timeisup_321vote, then 0s, showing lamp
+Reveal: Turn over the cards and see who won.
+    reveal, then 0s, showing lamp"
+`;
+
+exports[`tells the same night as before: no Doppelgänger or Dream Wolf, short calls 1`] = `
+"Get ready: Look at your own card, then set it face down in front of you.
+    silent, then 8s, showing lamp
+Lantern out: Everyone, close your eyes.
+    everyone_close, then 3s, showing lamp
+Sentinel: Sentinel, wake up.
+    expert_sentinel_wake, then 8s, showing sentinel
+Sentinel: Sentinel, close your eyes.
+    sentinel_close, then 2s, showing sentinel
+Werewolves: Werewolves, wake up!
+    expert_werewolf_wake, then 8s, showing werewolf
+Werewolves: If there is only one werewolf, you may look at a card from the center.
+    werewolf_lonewolf_option, then 8s, showing werewolf
+Werewolves: Werewolves, close your eyes.
+    werewolf_close, then 2s, showing werewolf
+Alpha Wolf: Alpha Wolf, wake up.
+    expert_alphawolf_wake, then 8s, showing alphawolf
+Alpha Wolf: Alpha Wolf, close your eyes.
+    alphawolf_close, then 2s, showing alphawolf
+Mystic Wolf: Mystic Wolf, wake up.
+    expert_mysticwolf_wake, then 8s, showing mysticwolf
+Mystic Wolf: Mystic Wolf, close your eyes.
+    mysticwolf_close, then 2s, showing mysticwolf
+Minion: Minion, wake up. Werewolves, stick out your thumb so the Minion can see who you are.
+    minion_wake, then 8s, showing minion
+Minion: Werewolves, put your thumb away. Minion, close your eyes.
+    minion_thumb + minion_close, then 2s, showing minion
+Masons: Masons, wake up.
+    expert_mason_wake, then 8s, showing mason
+Masons: Masons, close your eyes.
+    mason_close, then 2s, showing mason
+Seer: Seer, wake up.
+    expert_seer_wake, then 8s, showing seer
+Seer: Seer, close your eyes.
+    seer_close, then 2s, showing seer
+Apprentice Seer: Apprentice Seer, wake up.
+    expert_appseer_wake, then 8s, showing appseer
+Apprentice Seer: Apprentice Seer, close your eyes.
+    appseer_close, then 2s, showing appseer
+Paranormal Investigator: Paranormal Investigator, wake up.
+    expert_pi_wake, then 8s, showing pi
+Paranormal Investigator: Paranormal Investigator, close your eyes.
+    pi_close, then 2s, showing pi
+Robber: Robber, wake up.
+    expert_robber_wake, then 8s, showing robber
+Robber: Robber, close your eyes.
+    robber_close, then 2s, showing robber
+Witch: Witch, wake up.
+    expert_witch_wake, then 8s, showing witch
+Witch: Witch, close your eyes.
+    witch_close, then 2s, showing witch
+Troublemaker: Troublemaker, wake up.
+    expert_troublemaker_wake, then 8s, showing troublemaker
+Troublemaker: Troublemaker, close your eyes.
+    troublemaker_close, then 2s, showing troublemaker
+Village Idiot: Village Idiot, wake up.
+    expert_vidiot_wake, then 8s, showing vidiot
+Village Idiot: Village Idiot, close your eyes.
+    vidiot_close, then 2s, showing vidiot
+Drunk: Drunk, wake up.
+    expert_drunk_wake, then 8s, showing drunk
+Drunk: Drunk, close your eyes.
+    drunk_close, then 2s, showing drunk
+Insomniac: Insomniac, wake up.
+    expert_insomniac_wake, then 8s, showing insomniac
+Insomniac: Insomniac, close your eyes.
+    insomniac_close, then 2s, showing insomniac
+Revealer: Revealer, wake up.
+    expert_revealer_wake, then 8s, showing revealer
+Revealer: Revealer, close your eyes.
+    revealer_close, then 2s, showing revealer
+Curator: Curator, wake up.
+    expert_curator_wake, then 8s, showing curator
+Curator: Curator, close your eyes.
+    curator_close, then 2s, showing curator
+Eyes shut: Everyone, keep your eyes closed and reach out and move your card around slightly.
+    everyone_wiggle, then 4s, showing wiggle
+Lantern lit: Everyone, wake up!
+    everyone_wake, then 0s, showing lamp
+Discuss: Who do you trust?
+    discussion, then 300s, showing lamp
+Vote: Time is up, everyone. Three, two, one, vote!
+    everyone_timeisup_321vote, then 0s, showing lamp
+Reveal: Turn over the cards and see who won.
+    reveal, then 0s, showing lamp"
+`;
+
+exports[`tells the same night as before: no Dream Wolf, lone wolf may not look 1`] = `
+"Get ready: Look at your own card, then set it face down in front of you.
+    silent, then 8s, showing lamp
+Lantern out: Everyone, close your eyes.
+    everyone_close, then 3s, showing lamp
+Sentinel: Sentinel, wake up. You may place a shield token on any player's card except your own.
+    sentinel_wake, then 8s, showing sentinel
+Sentinel: Sentinel, close your eyes.
+    sentinel_close, then 2s, showing sentinel
+Doppelgänger: Doppelgänger, wake up and look at another player's card. You are now that role. If your new role has a night action, do it now.
+    doppelganger_wake, then 8s, showing doppelganger
+Doppelgänger: If your new role has a night action, do it now.
+    silent, then 8s, showing doppelganger
+Doppelgänger: If you are now a Minion, keep your eyes open, otherwise close them. Werewolves, stick out your thumb so the Doppelgänger Minion can see who you are.
+    doppelganger_minion, then 8s, showing doppelganger
+Werewolves: Werewolves, put your thumb away.
+    doppelganger_ww_thumb, then 1s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Werewolves: Werewolves, wake up and look for other werewolves.
+    werewolf_wake, then 8s, showing werewolf
+Werewolves: Werewolves, close your eyes.
+    werewolf_close, then 2s, showing werewolf
+Alpha Wolf: Alpha Wolf, wake up and exchange the center werewolf card with any other player's card.
+    alphawolf_wake, then 8s, showing alphawolf
+Alpha Wolf: Alpha Wolf, close your eyes.
+    alphawolf_close, then 2s, showing alphawolf
+Mystic Wolf: Mystic Wolf, wake up. You may look at another player's card.
+    mysticwolf_wake, then 8s, showing mysticwolf
+Mystic Wolf: Mystic Wolf, close your eyes.
+    mysticwolf_close, then 2s, showing mysticwolf
+Minion: Minion, wake up. Werewolves, stick out your thumb so the Minion can see who you are.
+    minion_wake, then 8s, showing minion
+Minion: Werewolves, put your thumb away. Minion, close your eyes.
+    minion_thumb + minion_close, then 2s, showing minion
+Masons: Masons, wake up and look for the other Mason.
+    mason_wake, then 8s, showing mason
+Masons: Masons, close your eyes.
+    mason_close, then 2s, showing mason
+Seer: Seer, wake up. You may look at another player's card or two of the center cards.
+    seer_wake, then 8s, showing seer
+Seer: Seer, close your eyes.
+    seer_close, then 2s, showing seer
+Apprentice Seer: Apprentice Seer, wake up. You may look at one of the center cards.
+    appseer_wake, then 8s, showing appseer
+Apprentice Seer: Apprentice Seer, close your eyes.
+    appseer_close, then 2s, showing appseer
+Paranormal Investigator: Paranormal Investigator, wake up. You may look at up to two cards of other players. If you see a werewolf or a tanner, you can no longer look at any cards, and you become a werewolf or a tanner.
+    pi_wake, then 8s, showing pi
+Paranormal Investigator: Paranormal Investigator, close your eyes.
+    pi_close, then 2s, showing pi
+Robber: Robber, wake up. You may exchange your card with another player's card and then view your new card.
+    robber_wake, then 8s, showing robber
+Robber: Robber, close your eyes.
+    robber_close, then 2s, showing robber
+Witch: Witch, wake up. You may look at one of the center cards. If you do, you must exchange that card with any player's card.
+    witch_wake, then 8s, showing witch
+Witch: Witch, close your eyes.
+    witch_close, then 2s, showing witch
+Troublemaker: Troublemaker, wake up. You may exchange cards between two other players.
+    troublemaker_wake, then 8s, showing troublemaker
+Troublemaker: Troublemaker, close your eyes.
+    troublemaker_close, then 2s, showing troublemaker
+Village Idiot: Village Idiot, wake up. You may move everyone's card except your own to the left or to the right.
+    vidiot_wake, then 8s, showing vidiot
+Village Idiot: Village Idiot, close your eyes.
+    vidiot_close, then 2s, showing vidiot
+Drunk: Drunk, wake up and exchange your card with a card from the center.
+    drunk_wake, then 8s, showing drunk
+Drunk: Drunk, close your eyes.
+    drunk_close, then 2s, showing drunk
+Insomniac: Insomniac, wake up and look at your card.
+    insomniac_wake, then 8s, showing insomniac
+Insomniac: Insomniac, close your eyes.
+    insomniac_close, then 2s, showing insomniac
+Doppelgänger: Doppelgänger, if you viewed the Insomniac card, wake up and look at your card.
+    doppelganger_insomniac, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Revealer: Revealer, wake up. You may turn any other player's card face up. If the card you reveal is a werewolf or a tanner, turn it back over, face down.
+    revealer_wake, then 8s, showing revealer
+Revealer: Revealer, close your eyes.
+    revealer_close, then 2s, showing revealer
+Doppelgänger: Doppelgänger, if you viewed the Revealer card, wake up. You may turn any other player's card face up. If the card you reveal is a werewolf or a tanner, turn it back over, face down.
+    doppelganger_revealer, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Curator: Curator, wake up. You may place an artifact token face down on any player's card.
+    curator_wake, then 8s, showing curator
+Curator: Curator, close your eyes.
+    curator_close, then 2s, showing curator
+Doppelgänger: Doppelgänger, if you viewed the Curator card, wake up. You may place an artifact token face down on any player's card that does not already have one.
+    doppelganger_curator, then 8s, showing doppelganger
+Doppelgänger: Doppelgänger, close your eyes.
+    doppelganger_close, then 2s, showing doppelganger
+Eyes shut: Everyone, keep your eyes closed and reach out and move your card around slightly.
+    everyone_wiggle, then 4s, showing wiggle
+Lantern lit: Everyone, wake up!
+    everyone_wake, then 0s, showing lamp
+Discuss: Who do you trust?
+    discussion, then 300s, showing lamp
+Vote: Time is up, everyone. Three, two, one, vote!
+    everyone_timeisup_321vote, then 0s, showing lamp
+Reveal: Turn over the cards and see who won.
+    reveal, then 0s, showing lamp"
+`;
+
+exports[`tells the same night as before: no night roles 1`] = `
+"Get ready: Look at your own card, then set it face down in front of you.
+    silent, then 8s, showing lamp
+Lantern out: Everyone, close your eyes.
+    everyone_close, then 3s, showing lamp
+Eyes shut: Everyone, keep your eyes closed and reach out and move your card around slightly.
+    everyone_wiggle, then 4s, showing wiggle
+Lantern lit: Everyone, wake up!
+    everyone_wake, then 0s, showing lamp
+Discuss: Who do you trust?
+    discussion, then 300s, showing lamp
+Vote: Time is up, everyone. Three, two, one, vote!
+    everyone_timeisup_321vote, then 0s, showing lamp
+Reveal: Turn over the cards and see who won.
+    reveal, then 0s, showing lamp"
+`;
