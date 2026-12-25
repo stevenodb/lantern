@@ -30,7 +30,8 @@ button{cursor:pointer}
 .step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:22px}
 .step button:disabled{opacity:.3}
 .step output{min-width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:55vw}
+select{-webkit-appearance:none;appearance:none;border:1px solid var(--line);border-radius:10px;padding:10px 36px 10px 12px;max-width:55vw;text-overflow:ellipsis;
+  background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f3ead7' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
 input[type=checkbox]{width:26px;height:26px;accent-color:var(--amber)}
 .main{width:100%;padding:16px;border:0;border-radius:14px;background:var(--amber);color:#1b1408;font-weight:700;font-size:19px}
 .main:disabled{opacity:.4}
@@ -65,7 +66,7 @@ input[type=checkbox]{width:26px;height:26px;accent-color:var(--amber)}
   <label class="row"><div>Short calls<small>Names only, for players who know their roles</small></div><input type="checkbox" id="quick"></label>
   <div class="row"><div>Time to act<small>Seconds to do a role's action</small></div><div class="step" id="pace"></div></div>
   <div class="row"><div>Pause between calls<small>Seconds after closing eyes, before the next call</small></div><div class="step" id="gap"></div></div>
-  <label class="row"><div>Discussion</div><select id="talk"><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="8">8 minutes</option><option value="10">10 minutes</option></select></label>
+  <div class="row"><div>Discussion<small>Minutes before the vote</small></div><div class="step" id="talk"></div></div>
   <label class="row"><div>Voice</div><select id="voice"></select></label>
   <p><button class="plain" id="test">Test the voice</button></p>
   <div id="bar"><p id="awake" hidden>This phone can't keep its screen on here. Set Auto-Lock to Never while you play.</p><p id="status" role="status"></p><button class="main" id="start">Begin the night</button></div>
@@ -110,7 +111,7 @@ const ROLES=[
 const ART={doppel:'doppelganger',wolf:'werewolf',minion:'minion',mason:'mason',seer:'seer',robber:'robber',trouble:'troublemaker',drunk:'drunk',insomniac:'insomniac',hunter:'hunter',tanner:'tanner',villager:'villager',sentinel:'sentinel',alpha:'alphawolf',mystic:'mysticwolf',dream:'dreamwolf',apprentice:'appseer',pi:'pi',witch:'witch',idiot:'vidiot',revealer:'revealer',curator:'curator',bodyguard:'bodyguard'};
 const picture=name=>`assets/roles/${name}.webp`;
 const DAYBREAK=ROLES.findIndex(r=>r[0]==='sentinel');
-const DEF={players:3,counts:{alpha:1,mystic:1,apprentice:1,witch:1,idiot:1,revealer:1},lone:true,sound:'fire',quick:false,pace:8,gap:2,talk:'5',voice:''};
+const DEF={players:3,counts:{alpha:1,mystic:1,apprentice:1,witch:1,idiot:1,revealer:1},lone:true,sound:'fire',quick:false,pace:8,gap:2,talk:5,voice:''};
 let S={...DEF};
 try{S={...DEF,...JSON.parse(localStorage.getItem('lantern')||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem('lantern',JSON.stringify(S))}catch{}};
@@ -133,6 +134,7 @@ for(const [id,name,max,hint] of ROLES){
 }
 paints.push(stepper($('pace'),'time to act',()=>+S.pace,v=>S.pace=v,3,30));
 paints.push(stepper($('gap'),'pause between calls',()=>S.gap,v=>S.gap=v,0,10));
+paints.push(stepper($('talk'),'discussion minutes',()=>+S.talk,v=>S.talk=v,1,15));
 function refresh(){
   paints.forEach(f=>f());
   const have=ROLES.reduce((a,r)=>a+n(r[0]),0),need=S.players+3,d=need-have;
@@ -142,9 +144,9 @@ function refresh(){
     :n('mason')===1?'Ready, though Masons work best as a pair':`Ready: ${need} cards`;
 }
 for(const id of ['lone','quick']){$(id).checked=S[id];$(id).onchange=e=>{S[id]=e.target.checked;save()}}
-for(const id of ['talk','voice','sound'])$(id).onchange=e=>{S[id]=e.target.value;save()};
+for(const id of ['voice','sound'])$(id).onchange=e=>{S[id]=e.target.value;save()};
 $('clear').onclick=()=>{S.counts={};save();refresh()};
-$('talk').value=S.talk;$('sound').value=S.sound;
+$('sound').value=S.sound;
 $('awake').hidden='wakeLock' in navigator;
 
 // ---- voice
