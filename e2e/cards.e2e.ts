@@ -1,0 +1,58 @@
+import { expect, test } from "./game";
+
+const pressed = "aria-pressed";
+
+test("selects each copy of a card on its own", async ({ game }) => {
+  await game.open({ cards: { wolf: 1, seer: 1, robber: 1, trouble: 1, villager: 2 } });
+  await expect(game.deal).toHaveText("Deal the cards");
+
+  const [first, second] = [game.card("Werewolf").nth(0), game.card("Werewolf").nth(1)];
+  await second.click();
+  await expect(game.deal).toHaveText("Remove 1 card (7 of 6)");
+  await expect(game.deal).toBeDisabled();
+
+  await first.click();
+  await expect(first).toHaveAttribute(pressed, "false");
+  await expect(second).toHaveAttribute(pressed, "true");
+  await expect(game.deal).toBeEnabled();
+});
+
+test("clears and restores one set without touching the other", async ({ game, page }) => {
+  await game.open({ cards: { doppel: 1, witch: 1 } });
+  await page.locator("#clear-one-night").click();
+  await expect(game.card("Doppelgänger")).toHaveAttribute(pressed, "false");
+  await expect(game.card("Witch")).toHaveAttribute(pressed, "true");
+
+  await page.locator("#default-one-night").click();
+  await expect(page.locator("#one-night-cards [aria-pressed=true]")).toHaveCount(6);
+  await expect(game.card("Witch")).toHaveAttribute(pressed, "true");
+});
+
+test("keeps the cards of a hidden set in the deck", async ({ game, page }) => {
+  await game.open({ cards: { witch: 1 } });
+  const daybreak = page.locator("#show-daybreak");
+  await daybreak.click();
+  await expect(game.card("Witch")).toBeHidden();
+  await expect(daybreak).toHaveText("Daybreak (1)");
+  await expect(game.deal).toHaveText("Add 5 cards (1 of 6)");
+
+  await page.reload();
+  await expect(game.card("Witch")).toBeHidden();
+  await expect(daybreak).toHaveText("Daybreak (1)");
+});
+
+test("explains the selected cards", async ({ game, page }) => {
+  await game.open({ cards: { wolf: 2, seer: 1 } });
+  await page.getByRole("button", { name: "What do these cards do?" }).click();
+  await expect(page.locator("#card-guide strong")).toHaveText(["Werewolf", "Seer"]);
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.locator("#card-guide")).toBeHidden();
+});
+
+test("explains how to deal, and goes back to the same cards", async ({ game, page }) => {
+  await game.open({ cards: { alpha: 1, mystic: 1, seer: 1, robber: 1, witch: 1, drunk: 1 } });
+  await game.deal.click();
+  await expect(page.locator("#dealing-instructions")).toContainText("spare werewolf card");
+  await page.locator("#back-to-cards").click();
+  await expect(game.card("Alpha Wolf")).toHaveAttribute(pressed, "true");
+});
