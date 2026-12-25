@@ -132,18 +132,25 @@ input[type="checkbox"] {
   margin-top: 20px;
 }
 #play {
+  --picture-height: clamp(64px, 100dvh - 410px, 260px);
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   text-align: center;
 }
-#stage {
-  flex: 1;
+#picture {
+  flex: none;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 18px;
-  padding: 24px 0;
+  height: var(--picture-height);
+  margin-top: calc(20px + max(0px, (100dvh - 700px) / 3));
+}
+#narration {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 0;
 }
 #who {
   font-size: 32px;
@@ -155,19 +162,23 @@ input[type="checkbox"] {
   font-size: 20px;
   color: var(--ink);
   max-width: 26em;
+  margin: 14px auto 0;
 }
 #clock {
   font-size: 64px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  min-height: 64px;
+  margin-top: 18px;
+}
+#clock:empty {
+  display: none;
 }
 .lamp {
-  width: 96px;
+  height: min(120px, 100%);
 }
 #art {
-  width: min(260px, 70vw, 36vh);
+  height: 100%;
   aspect-ratio: 1;
 }
 .btns {
@@ -374,4 +385,83 @@ dialog .btns {
 }
 .settings .row:last-child {
   border-bottom: 0;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.controls button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 92px;
+  padding: 12px 0 10px;
+  font-size: 14px;
+}
+.controls svg {
+  width: 30px;
+  height: 30px;
+}
+#pause:not(.paused) .resume-icon,
+#pause.paused .pause-icon {
+  display: none;
+}
+#pause.paused {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #1b1408;
+  font-weight: 700;
+}
+@media (max-height: 700px) {
+  #play {
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  #narration {
+    padding: 8px 0;
+  }
+  #who {
+    font-size: 26px;
+  }
+  #line {
+    font-size: 17px;
+    line-height: 1.35;
+    margin-top: 8px;
+  }
+  .controls button {
+    padding: 8px 0 6px;
+  }
+  #ending {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 340px) {
+  #who {
+    font-size: 20px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #play {
+    --picture-height: clamp(64px, 100dvh - 262px, 160px);
+    max-width: none;
+    display: grid;
+    grid-template: auto auto auto 1fr / 1fr auto;
+    column-gap: 24px;
+  }
+  #picture {
+    grid-area: 1 / 1;
+    margin-top: 8px;
+  }
+  #narration {
+    grid-area: 2 / 1 / -1 / 2;
+  }
+  .controls {
+    grid-area: 1 / 2;
+    align-items: center;
+  }
+  #ending {
+    grid-area: 2 / 2;
+  }
 }

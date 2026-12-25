@@ -126,7 +126,7 @@
       </div>
     </main>
     <main id="play" hidden>
-      <div id="stage">
+      <div id="picture">
         <svg
           id="lamp"
           class="lamp"
@@ -141,14 +141,34 @@
           <path d="M48 54c12 14 12 32 0 32s-12-18 0-32z" fill="#f2a93b" />
         </svg>
         <img id="art" alt="" hidden />
+      </div>
+      <div id="narration">
         <div id="who"></div>
         <div id="line"></div>
         <div id="clock" role="timer"></div>
       </div>
-      <div class="btns">
-        <button class="plain" id="back">Back</button>
-        <button class="plain" id="pause">Pause</button>
-        <button class="plain" id="skip">Skip</button>
+      <div class="controls">
+        <button class="plain" id="back">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M5 5h3v14H5zM20 5v14L9 12z" />
+          </svg>
+          <span>Back</span>
+        </button>
+        <button class="plain" id="pause">
+          <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+          </svg>
+          <svg class="resume-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 4v16l13-8z" />
+          </svg>
+          <span id="pause-label">Pause</span>
+        </button>
+        <button class="plain" id="skip">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M16 5h3v14h-3zM4 5v14l11-7z" />
+          </svg>
+          <span>Skip</span>
+        </button>
       </div>
       <div class="btns" id="ending">
         <button class="plain" id="stop">End game</button>

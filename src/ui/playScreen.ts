@@ -18,6 +18,7 @@ export class PlayScreen {
   private readonly clock = element("clock", HTMLElement);
   private readonly backButton = element("back", HTMLButtonElement);
   private readonly pauseButton = element("pause", HTMLButtonElement);
+  private readonly pauseLabel = element("pause-label", HTMLElement);
   private readonly skipButton = element("skip", HTMLButtonElement);
   private readonly stopButton = element("stop", HTMLButtonElement);
   private readonly endDialog = element("end-dialog", HTMLDialogElement);
@@ -69,6 +70,7 @@ export class PlayScreen {
   }
 
   showPaused(paused: boolean) {
-    this.pauseButton.textContent = paused ? "Resume" : "Pause";
+    this.pauseButton.classList.toggle("paused", paused);
+    this.pauseLabel.textContent = paused ? "Resume" : "Pause";
   }
 }
