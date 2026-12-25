@@ -1,6 +1,6 @@
 import { CARD_SETS, ROLE_IDS } from "../roles";
 import { canKeepScreenOn } from "../screenLock";
-import { copiesOf, hasAny, saveSettings, type Settings } from "../settings";
+import { cardsNeeded, copiesOf, hasAny, saveSettings, type Settings } from "../settings";
 import { showCardGuide } from "./cardGuide";
 import { CardPicker } from "./cardPicker";
 import { CardSetToggle } from "./cardSetToggle";
@@ -10,7 +10,7 @@ import { Stepper } from "./stepper";
 interface SetupActions {
   onTap: () => void;
   onSoundChanged: () => void;
-  onStart: () => void;
+  onDeal: () => void;
   onTestSound: () => void;
 }
 
@@ -20,7 +20,6 @@ export class SetupScreen {
   private readonly root = element("setup", HTMLElement);
   private readonly startButton = element("start", HTMLButtonElement);
   private readonly explainButton = element("explain", HTMLButtonElement);
-  private readonly deckNote = element("deck-note", HTMLElement);
   private readonly steppers: Stepper[] = [];
   private readonly setToggles: CardSetToggle[];
 
@@ -42,7 +41,7 @@ export class SetupScreen {
     const cardPicker = new CardPicker(settings, () => this.settingsChangedByTap());
     element("clear", HTMLButtonElement).onclick = () => cardPicker.clear();
     element("test", HTMLButtonElement).onclick = actions.onTestSound;
-    this.startButton.onclick = actions.onStart;
+    this.startButton.onclick = actions.onDeal;
     this.explainButton.onclick = () => showCardGuide(settings);
     element("awake", HTMLElement).hidden = canKeepScreenOn;
 
@@ -70,10 +69,9 @@ export class SetupScreen {
   private refresh() {
     for (const control of [...this.steppers, ...this.setToggles]) control.refresh();
     const change = deckChangeNeeded(this.settings);
-    this.startButton.textContent = change ?? "Begin the night";
+    this.startButton.textContent = change ?? "Deal the cards";
     this.startButton.disabled = change !== undefined;
     this.explainButton.disabled = !hasAny(this.settings, ...ROLE_IDS);
-    this.deckNote.textContent = deckNote(this.settings);
   }
 
   private addStepper(
@@ -119,19 +117,11 @@ export class SetupScreen {
 
 function deckChangeNeeded(settings: Settings): string | undefined {
   const have = ROLE_IDS.reduce((total, role) => total + copiesOf(settings, role), 0);
-  const need = settings.players + 3;
+  const need = cardsNeeded(settings);
   const missing = need - have;
   const cards = Math.abs(missing) === 1 ? "card" : "cards";
 
   if (missing > 0) return `Add ${missing} ${cards} (${have} of ${need})`;
   if (missing < 0) return `Remove ${-missing} ${cards} (${have} of ${need})`;
   return undefined;
-}
-
-function deckNote(settings: Settings): string {
-  if (hasAny(settings, "alpha")) {
-    return "Alpha Wolf: also put one spare werewolf card face down beside the middle.";
-  }
-  if (copiesOf(settings, "mason") === 1) return "Masons work best as a pair.";
-  return "";
 }

@@ -31,6 +31,8 @@ export const defaultSettings = (): Settings => ({
 
 export const copiesOf = (settings: Settings, role: RoleId) => settings.cards[role] ?? 0;
 
+export const cardsNeeded = ({ players }: Settings) => players + 3;
+
 export const hasAny = (settings: Settings, ...roles: RoleId[]) =>
   roles.some((role) => copiesOf(settings, role) > 0);
 

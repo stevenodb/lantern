@@ -16,9 +16,7 @@
   <body>
     <main id="setup">
       <h1>Lantern Hour</h1>
-      <p>
-        Calls the night for your own deck of cards. Deal one card to each player and put three in the middle.
-      </p>
+      <p>Calls the night for your own deck of cards.</p>
       <div class="row">
         <div>Players</div>
         <div class="step" id="players"></div>
@@ -35,7 +33,6 @@
         <h2 id="daybreak-title">Daybreak</h2>
         <div class="cards" id="daybreak-cards"></div>
       </section>
-      <p id="deck-note"></p>
       <p><button class="plain" id="clear">Clear all cards</button></p>
       <h2>Night settings</h2>
       <p id="awake" hidden>
@@ -87,8 +84,8 @@
         <div class="step" id="talk"></div>
       </div>
       <p><button class="plain" id="test">Test the sound</button></p>
-      <div id="bar">
-        <button class="main" id="start" aria-live="polite">Begin the night</button>
+      <div class="bar">
+        <button class="main" id="start" aria-live="polite">Deal the cards</button>
         <button class="plain" id="explain" aria-label="What do these cards do?">i</button>
       </div>
       <dialog id="card-guide-dialog" aria-labelledby="card-guide-title" closedby="any">
@@ -96,6 +93,15 @@
         <ul id="card-guide"></ul>
         <form method="dialog" class="btns"><button class="plain" autofocus>Close</button></form>
       </dialog>
+    </main>
+    <main id="deal" hidden>
+      <h1>Set the table</h1>
+      <ol id="dealing-instructions"></ol>
+      <p id="deck-tip"></p>
+      <div class="bar">
+        <button class="plain" id="back-to-cards">Back</button>
+        <button class="main" id="begin">Begin the night</button>
+      </div>
     </main>
     <main id="play" hidden>
       <div id="stage">

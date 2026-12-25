@@ -122,7 +122,7 @@ input[type="checkbox"] {
   border-radius: 12px;
   background: none;
 }
-#bar {
+.bar {
   display: flex;
   gap: 10px;
   position: sticky;
@@ -258,14 +258,7 @@ dialog .btns {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-#deck-note:empty {
-  display: none;
-}
-#deck-note {
-  margin-top: 14px;
-  color: var(--ink);
-}
-#bar .main {
+.bar .main {
   flex: 1;
   padding-inline: 8px;
   font-size: clamp(14px, 4.7vw, 19px);
@@ -318,4 +311,27 @@ dialog .btns {
   border-color: var(--amber);
   background: var(--panel);
   color: var(--ink);
+}
+#deal {
+  display: flex;
+  flex-direction: column;
+}
+#deal .bar {
+  margin-top: auto;
+}
+#dealing-instructions {
+  margin: 24px 0 8px;
+  padding-left: 1.4em;
+  font-size: 20px;
+}
+#dealing-instructions li {
+  margin-bottom: 18px;
+  padding-left: 6px;
+}
+#dealing-instructions li::marker {
+  color: var(--amber);
+  font-weight: 700;
+}
+#deck-tip {
+  text-align: center;
 }

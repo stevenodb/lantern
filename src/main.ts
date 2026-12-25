@@ -8,6 +8,7 @@ import { nightScript, type Step } from "./nightScript";
 import { loadSavedGame, type SavedGame } from "./savedGame";
 import { keepScreenOn, letScreenSleep } from "./screenLock";
 import { loadSettings, NO_BACKGROUND_SOUND } from "./settings";
+import { DealScreen } from "./ui/dealScreen";
 import { PlayScreen } from "./ui/playScreen";
 import { SetupScreen } from "./ui/setupScreen";
 
@@ -27,9 +28,24 @@ const player = new GamePlayer(narrator, background, playScreen);
 const setupScreen = new SetupScreen(settings, {
   onTap: playTapSound,
   onSoundChanged: previewBackgroundSound,
-  onStart: beginNight,
+  onDeal: showDealScreen,
   onTestSound: testSound,
 });
+
+const dealScreen = new DealScreen({ onBegin: beginNight, onBackToCards: showSetupScreen });
+
+function showDealScreen() {
+  setupScreen.isVisible = false;
+  dealScreen.show(settings);
+  scrollTo(0, 0);
+}
+
+function showSetupScreen() {
+  dealScreen.hide();
+  playScreen.isVisible = false;
+  setupScreen.isVisible = true;
+  scrollTo(0, 0);
+}
 
 function beginNight() {
   stopSoundTest();
@@ -48,6 +64,7 @@ function restoreGame(game: SavedGame) {
 }
 
 function showPlayScreen() {
+  dealScreen.hide();
   setupScreen.isVisible = false;
   playScreen.isVisible = true;
   scrollTo(0, 0);
@@ -63,9 +80,7 @@ function prepareSoundDuringTap(night: Step[]) {
 function endGame() {
   player.stop();
   letScreenSleep();
-  playScreen.isVisible = false;
-  setupScreen.isVisible = true;
-  scrollTo(0, 0);
+  showSetupScreen();
 }
 
 function preloadRecordings(night: Step[]) {
