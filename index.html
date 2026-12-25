@@ -23,10 +23,18 @@
         <div>Players</div>
         <div class="step" id="players"></div>
       </div>
-      <h2>Daybreak cards</h2>
-      <div class="cards" id="daybreak"></div>
-      <h2>Original game cards</h2>
-      <div class="cards" id="roles"></div>
+      <div class="sets" role="group" aria-label="Cards to show">
+        <button class="plain" id="show-one-night"></button>
+        <button class="plain" id="show-daybreak"></button>
+      </div>
+      <section id="one-night" aria-labelledby="one-night-title">
+        <h2 id="one-night-title">One Night</h2>
+        <div class="cards" id="one-night-cards"></div>
+      </section>
+      <section id="daybreak" aria-labelledby="daybreak-title">
+        <h2 id="daybreak-title">Daybreak</h2>
+        <div class="cards" id="daybreak-cards"></div>
+      </section>
       <p id="deck-note"></p>
       <p><button class="plain" id="clear">Clear all cards</button></p>
       <h2>Night settings</h2>

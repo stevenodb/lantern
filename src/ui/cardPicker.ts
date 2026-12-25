@@ -1,4 +1,4 @@
-import { isDaybreak, pictureUrl, ROLE_IDS, ROLES, type RoleId } from "../roles";
+import { pictureUrl, ROLE_IDS, ROLES, type RoleId, setOf } from "../roles";
 import { copiesOf, type Settings } from "../settings";
 import { create, element } from "./dom";
 
@@ -38,7 +38,7 @@ export class CardPicker {
     setSelected(button, copy <= copiesOf(this.settings, role));
 
     this.cards.push({ role, button });
-    element(isDaybreak(role) ? "daybreak" : "roles", HTMLElement).append(button);
+    element(`${setOf(role)}-cards`, HTMLElement).append(button);
   }
 
   private toggle(role: RoleId, button: HTMLButtonElement) {

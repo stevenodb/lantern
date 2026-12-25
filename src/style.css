@@ -304,3 +304,18 @@ dialog .btns {
   display: block;
   color: var(--ink);
 }
+.sets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.sets .plain {
+  padding-inline: 8px;
+  color: var(--dim);
+}
+.sets [aria-pressed="true"] {
+  border-color: var(--amber);
+  background: var(--panel);
+  color: var(--ink);
+}

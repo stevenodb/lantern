@@ -1,4 +1,4 @@
-import { ROLE_IDS, type RoleId } from "./roles";
+import { type CardSet, ROLE_IDS, type RoleId } from "./roles";
 import { isRecord, readIfAllowed, writeIfAllowed } from "./storage";
 
 export const NO_BACKGROUND_SOUND = "";
@@ -8,6 +8,7 @@ export type Cards = Partial<Record<RoleId, number>>;
 export interface Settings {
   players: number;
   cards: Cards;
+  visibleSets: Record<CardSet, boolean>;
   loneWolfMayLook: boolean;
   backgroundSound: string;
   shortCalls: boolean;
@@ -19,6 +20,7 @@ export interface Settings {
 export const defaultSettings = (): Settings => ({
   players: 3,
   cards: { alpha: 1, mystic: 1, apprentice: 1, witch: 1, idiot: 1, revealer: 1 },
+  visibleSets: { "one-night": true, daybreak: true },
   loneWolfMayLook: true,
   backgroundSound: "fire",
   shortCalls: false,
@@ -46,6 +48,7 @@ export function saveSettings(settings: Settings) {
   writeIfAllowed(onThisDevice, STORAGE_KEY, {
     players: settings.players,
     counts: settings.cards,
+    sets: settings.visibleSets,
     lone: settings.loneWolfMayLook,
     sound: settings.backgroundSound,
     quick: settings.shortCalls,
@@ -59,6 +62,9 @@ function restore(stored: Record<string, unknown>, fallback: Settings): Settings 
   return {
     players: numberOr(stored.players, fallback.players),
     cards: isRecord(stored.counts) ? restoreCards(stored.counts) : fallback.cards,
+    visibleSets: isRecord(stored.sets)
+      ? restoreVisibleSets(stored.sets, fallback.visibleSets)
+      : fallback.visibleSets,
     loneWolfMayLook: booleanOr(stored.lone, fallback.loneWolfMayLook),
     backgroundSound: stringOr(stored.sound, fallback.backgroundSound),
     shortCalls: booleanOr(stored.quick, fallback.shortCalls),
@@ -74,6 +80,13 @@ function restoreCards(counts: Record<string, unknown>): Cards {
     if (role in counts) cards[role] = numberOr(counts[role], 0);
   }
   return cards;
+}
+
+function restoreVisibleSets(sets: Record<string, unknown>, fallback: Settings["visibleSets"]) {
+  return {
+    "one-night": booleanOr(sets["one-night"], fallback["one-night"]),
+    daybreak: booleanOr(sets.daybreak, fallback.daybreak),
+  };
 }
 
 function numberOr(value: unknown, fallback: number): number {

@@ -129,7 +129,10 @@ export type RoleAsset = (typeof ROLES)[RoleId]["asset"];
 
 export const ROLE_IDS = Object.keys(ROLES) as RoleId[];
 
-export const isDaybreak = (id: RoleId) => "isDaybreak" in ROLES[id];
+export const CARD_SETS = ["one-night", "daybreak"] as const;
+export type CardSet = (typeof CARD_SETS)[number];
+
+export const setOf = (id: RoleId): CardSet => ("isDaybreak" in ROLES[id] ? "daybreak" : "one-night");
 
 export type Picture = RoleAsset | "wiggle";
 
