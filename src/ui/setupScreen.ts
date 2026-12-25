@@ -1,4 +1,4 @@
-import { phoneSpeech } from "../audio/narrator";
+import { englishPhoneVoices, phoneSpeech, usesRecordedNarrator } from "../audio/narrator";
 import { isDaybreak, pictureUrl, ROLE_IDS, ROLES, type RoleId } from "../roles";
 import { canKeepScreenOn } from "../screenLock";
 import {
@@ -152,15 +152,12 @@ export class SetupScreen {
   }
 
   private listVoices() {
-    const { voice } = this.settings;
-    const english = phoneSpeech?.getVoices().filter(({ lang }) => /^en/i.test(lang)) ?? [];
     this.voiceSelect.replaceChildren(
       new Option("Recorded narrator", RECORDED_NARRATOR),
       new Option(phoneSpeech ? "Phone default" : "Phone voice not available", PHONE_DEFAULT_VOICE),
-      ...english.map(({ name, lang, voiceURI }) => new Option(`${name} (${lang})`, voiceURI)),
+      ...englishPhoneVoices().map(({ name, lang, voiceURI }) => new Option(`${name} (${lang})`, voiceURI)),
     );
-    const isKnown = voice === PHONE_DEFAULT_VOICE || english.some(({ voiceURI }) => voiceURI === voice);
-    this.voiceSelect.value = isKnown ? voice : RECORDED_NARRATOR;
+    this.voiceSelect.value = usesRecordedNarrator(this.settings) ? RECORDED_NARRATOR : this.settings.voice;
   }
 }
 

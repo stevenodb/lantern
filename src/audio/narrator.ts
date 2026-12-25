@@ -1,8 +1,15 @@
 import { abortable } from "../async";
-import { type Settings, usesRecordedNarrator } from "../settings";
+import { PHONE_DEFAULT_VOICE, type Settings } from "../settings";
 import { loadSound, playSound } from "./engine";
 
 export const phoneSpeech: SpeechSynthesis | undefined = window.speechSynthesis;
+
+export const englishPhoneVoices = () =>
+  phoneSpeech?.getVoices().filter(({ lang }) => /^en/i.test(lang)) ?? [];
+
+/** Also when the chosen phone voice is gone, for example after a system update. */
+export const usesRecordedNarrator = ({ voice }: Settings) =>
+  voice !== PHONE_DEFAULT_VOICE && !englishPhoneVoices().some(({ voiceURI }) => voiceURI === voice);
 
 const longestExpectedSpeech = (text: string) => 4000 + text.length * 110;
 const longestExpectedPlayback = (buffer: AudioBuffer) => buffer.duration * 1000 + 1500;
@@ -18,6 +25,7 @@ export class Narrator {
       for (const url of recordings) await playToEnd(await loadSound(url), signal);
     } catch (error) {
       if (signal.aborted) throw error;
+      console.warn("Using the phone voice, because a recording failed:", error);
       await this.sayWithPhone(text, signal);
     }
   }
@@ -51,7 +59,7 @@ export class Narrator {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-US";
     utterance.rate = 0.92;
-    const voice = phoneSpeech.getVoices().find(({ voiceURI }) => voiceURI === this.settings.voice);
+    const voice = englishPhoneVoices().find(({ voiceURI }) => voiceURI === this.settings.voice);
     if (voice) {
       utterance.voice = voice;
       utterance.lang = voice.lang;

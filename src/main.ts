@@ -1,13 +1,13 @@
 import { ignoreFailure } from "./async";
 import { Background } from "./audio/background";
 import { loadSound, playSound, resumeAudioIfStarted, unlockAudioDuringTap } from "./audio/engine";
-import { Narrator } from "./audio/narrator";
+import { Narrator, usesRecordedNarrator } from "./audio/narrator";
 import { GamePlayer, WARNINGS_BY_SECONDS_LEFT } from "./gamePlayer";
 import { recordingUrl } from "./narration";
 import { nightScript, type Step } from "./nightScript";
 import { loadSavedGame, type SavedGame } from "./savedGame";
 import { keepScreenOn, letScreenSleep } from "./screenLock";
-import { loadSettings, NO_BACKGROUND_SOUND, usesRecordedNarrator } from "./settings";
+import { loadSettings, NO_BACKGROUND_SOUND } from "./settings";
 import { PlayScreen } from "./ui/playScreen";
 import { SetupScreen } from "./ui/setupScreen";
 

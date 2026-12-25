@@ -36,8 +36,6 @@ export const copiesOf = (settings: Settings, role: RoleId) => settings.cards[rol
 export const hasAny = (settings: Settings, ...roles: RoleId[]) =>
   roles.some((role) => copiesOf(settings, role) > 0);
 
-export const usesRecordedNarrator = (settings: Settings) => settings.voice === RECORDED_NARRATOR;
-
 const STORAGE_KEY = "lantern";
 const onThisDevice = () => localStorage;
 
