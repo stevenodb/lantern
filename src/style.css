@@ -363,3 +363,15 @@ dialog .btns {
 .sets-title small {
   color: var(--dim);
 }
+.settings {
+  margin-top: 36px;
+  padding: 18px 16px 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.settings h2 {
+  margin-top: 0;
+}
+.settings .row:last-child {
+  border-bottom: 0;
+}

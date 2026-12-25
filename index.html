@@ -51,59 +51,61 @@
         </div>
         <div class="cards" id="daybreak-cards"></div>
       </section>
-      <h2>Night settings</h2>
-      <p id="awake" hidden>
-        Turn off Auto-Lock on this phone while you play. This page can't keep the screen on, and the night
-        stops if the phone locks.
-      </p>
-      <label class="row"
-        ><div>A lone werewolf may look at one middle card</div>
-        <input type="checkbox" id="lone"
-      /></label>
-      <label class="row"
-        ><div>Background sound<small>Covers the noise of cards moving</small></div>
-        <select id="sound">
-          <option value="wind">Wind</option>
-          <option value="fire">Fireplace</option>
-          <option value="crickets">Crickets</option>
-          <option value="heart">Heartbeat</option>
-          <optgroup label="Music and scenes">
-            <option value="rec:wolves">Wolves</option>
-            <option value="rec:horror">Horror</option>
-            <option value="rec:tense">Tense</option>
-            <option value="rec:dramatic">Dramatic</option>
-            <option value="rec:fantasy">Fantasy</option>
-            <option value="rec:spaghetti">Spaghetti western</option>
-            <option value="rec:crickets">Night crickets</option>
-            <option value="rec:cards">Card shuffling</option>
-            <option value="rec:upbeat">Upbeat</option>
-            <option value="rec:pop">Pop</option>
-            <option value="rec:rock">Rock</option>
-            <option value="rec:disco">Disco</option>
-          </optgroup>
-          <option value="">Off</option>
-        </select></label
-      >
-      <div class="row">
-        <div>Narrator<small>Check that everyone can hear the voice</small></div>
-        <button class="plain small" id="test" aria-label="Test the narrator">Test</button>
-      </div>
-      <label class="row"
-        ><div>Short calls<small>Names only, for players who know their roles</small></div>
-        <input type="checkbox" id="quick"
-      /></label>
-      <div class="row">
-        <div>Time to act<small>Seconds to do a role's action</small></div>
-        <div class="step" id="pace"></div>
-      </div>
-      <div class="row">
-        <div>Pause between calls<small>Seconds after closing eyes, before the next call</small></div>
-        <div class="step" id="gap"></div>
-      </div>
-      <div class="row">
-        <div>Discussion<small>Minutes before the vote</small></div>
-        <div class="step" id="talk"></div>
-      </div>
+      <section class="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Settings</h2>
+        <p id="awake" hidden>
+          Turn off Auto-Lock on this phone while you play. This page can't keep the screen on, and the night
+          stops if the phone locks.
+        </p>
+        <label class="row"
+          ><div>A lone werewolf may look at one middle card</div>
+          <input type="checkbox" id="lone"
+        /></label>
+        <label class="row"
+          ><div>Background sound<small>Hides card noises</small></div>
+          <select id="sound">
+            <option value="wind">Wind</option>
+            <option value="fire">Fireplace</option>
+            <option value="crickets">Crickets</option>
+            <option value="heart">Heartbeat</option>
+            <optgroup label="Music and scenes">
+              <option value="rec:wolves">Wolves</option>
+              <option value="rec:horror">Horror</option>
+              <option value="rec:tense">Tense</option>
+              <option value="rec:dramatic">Dramatic</option>
+              <option value="rec:fantasy">Fantasy</option>
+              <option value="rec:spaghetti">Spaghetti western</option>
+              <option value="rec:crickets">Night crickets</option>
+              <option value="rec:cards">Card shuffling</option>
+              <option value="rec:upbeat">Upbeat</option>
+              <option value="rec:pop">Pop</option>
+              <option value="rec:rock">Rock</option>
+              <option value="rec:disco">Disco</option>
+            </optgroup>
+            <option value="">Off</option>
+          </select></label
+        >
+        <div class="row">
+          <div>Narrator<small>Check that everyone can hear the voice</small></div>
+          <button class="plain small" id="test" aria-label="Test the narrator">Test</button>
+        </div>
+        <label class="row"
+          ><div>Short calls<small>Names only, for players who know their roles</small></div>
+          <input type="checkbox" id="quick"
+        /></label>
+        <div class="row">
+          <div>Time to act<small>Seconds to do a role's action</small></div>
+          <div class="step" id="pace"></div>
+        </div>
+        <div class="row">
+          <div>Pause between calls<small>Seconds after closing eyes, before the next call</small></div>
+          <div class="step" id="gap"></div>
+        </div>
+        <div class="row">
+          <div>Discussion<small>Minutes before the vote</small></div>
+          <div class="step" id="talk"></div>
+        </div>
+      </section>
       <div class="bar">
         <button class="main" id="start" aria-live="polite">Deal the cards</button>
         <button class="plain" id="explain" aria-label="What do these cards do?">i</button>
