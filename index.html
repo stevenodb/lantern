@@ -110,6 +110,16 @@
         <button class="plain" id="pause">Pause</button><button class="plain" id="skip">Skip</button
         ><button class="plain" id="stop">End game</button>
       </div>
+      <dialog id="end-dialog" aria-labelledby="end-question">
+        <form method="dialog">
+          <h2 id="end-question">End this game?</h2>
+          <p>The night can't be picked up again afterwards.</p>
+          <div class="btns">
+            <button class="plain" autofocus>Keep playing</button>
+            <button class="plain" id="confirm-end">End game</button>
+          </div>
+        </form>
+      </dialog>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

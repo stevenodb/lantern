@@ -18,11 +18,17 @@ export class PlayScreen {
   private readonly pauseButton = element("pause", HTMLButtonElement);
   private readonly skipButton = element("skip", HTMLButtonElement);
   private readonly stopButton = element("stop", HTMLButtonElement);
+  private readonly endDialog = element("end-dialog", HTMLDialogElement);
+  private isGameOver = false;
 
   constructor({ onPause, onSkip, onStop }: PlayActions) {
     this.pauseButton.onclick = onPause;
     this.skipButton.onclick = onSkip;
-    this.stopButton.onclick = onStop;
+    this.stopButton.onclick = () => {
+      if (this.isGameOver) onStop();
+      else this.endDialog.showModal();
+    };
+    element("confirm-end", HTMLButtonElement).onclick = onStop;
   }
 
   get isVisible() {
@@ -39,10 +45,10 @@ export class PlayScreen {
     this.line.textContent = text;
     this.clock.textContent = "";
 
-    const isEnd = kind === "reveal";
-    this.pauseButton.hidden = isEnd;
-    this.skipButton.hidden = isEnd;
-    this.stopButton.textContent = isEnd ? "New game" : "End game";
+    this.isGameOver = kind === "reveal";
+    this.pauseButton.hidden = this.isGameOver;
+    this.skipButton.hidden = this.isGameOver;
+    this.stopButton.textContent = this.isGameOver ? "New game" : "End game";
   }
 
   private showPictureOrLamp(picture?: Picture) {
