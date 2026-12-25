@@ -1,17 +1,15 @@
-let lock: WakeLockSentinel | undefined;
+import { ignoreFailure } from "./async";
+
+let lock: WakeLockSentinel | void;
 
 export const canKeepScreenOn = "wakeLock" in navigator;
 
-/** Keeps the screen on during a game, where the browser supports it. */
 export async function keepScreenOn() {
-  try {
-    lock = await navigator.wakeLock.request("screen");
-  } catch {
-    // not supported or not allowed: the setup screen explains what to do
-  }
+  if (!canKeepScreenOn) return;
+  lock = await navigator.wakeLock.request("screen").catch(ignoreFailure);
 }
 
 export function letScreenSleep() {
-  lock?.release().catch(() => {});
+  lock?.release().catch(ignoreFailure);
   lock = undefined;
 }

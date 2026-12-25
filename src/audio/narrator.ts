@@ -1,28 +1,24 @@
-import { abortable } from "../abortable";
+import { abortable } from "../async";
 import { type Settings, usesRecordedNarrator } from "../settings";
 import { loadSound, playSound } from "./engine";
 
-/** The browser's speech synthesis, where it has one. */
 export const phoneSpeech: SpeechSynthesis | undefined = window.speechSynthesis;
 
-/**
- * Reads the night aloud. `say` finishes when the line does,
- * and aborting its signal silences the narrator.
- */
+const longestExpectedSpeech = (text: string) => 4000 + text.length * 110;
+const longestExpectedPlayback = (buffer: AudioBuffer) => buffer.duration * 1000 + 1500;
+
 export class Narrator {
-  // kept so the browser doesn't discard an utterance before its end event
-  private speaking?: SpeechSynthesisUtterance;
+  private utteranceKeptFromGarbageCollection?: SpeechSynthesisUtterance;
 
   constructor(private readonly settings: Settings) {}
 
-  /** Plays the recordings if the narrator is chosen, else the phone voice reads the text. */
   async say(text: string, recordings: string[], signal: AbortSignal) {
     if (!usesRecordedNarrator(this.settings)) return this.sayWithPhone(text, signal);
     try {
       for (const url of recordings) await playToEnd(await loadSound(url), signal);
     } catch (error) {
       if (signal.aborted) throw error;
-      await this.sayWithPhone(text, signal); // a recording could not be loaded
+      await this.sayWithPhone(text, signal);
     }
   }
 
@@ -30,22 +26,21 @@ export class Narrator {
     phoneSpeech?.cancel();
   }
 
-  /** iOS only lets a page speak later on if it has spoken during a tap. */
-  unlockPhoneVoice() {
+  /** iOS only lets a page speak later on if it has already spoken during a tap. */
+  unlockPhoneVoiceDuringTap() {
     if (!usesRecordedNarrator(this.settings)) phoneSpeech?.speak(new SpeechSynthesisUtterance(""));
   }
 
   private sayWithPhone(text: string, signal: AbortSignal): Promise<void> {
-    return abortable(signal, (done) => {
-      // moves on if a browser never reports the end of speech
-      const timeout = setTimeout(done, 4000 + text.length * 110);
+    return abortable(signal, (finish) => {
+      const finishAnyway = setTimeout(finish, longestExpectedSpeech(text));
       try {
-        this.speakWithPhone(text, done);
+        this.speakWithPhone(text, finish);
       } catch {
-        // a failing voice must not stop the night: the timeout leaves time to read the line
+        // the line is on screen too, so the night goes on once there has been time to read it
       }
       return () => {
-        clearTimeout(timeout);
+        clearTimeout(finishAnyway);
         if (signal.aborted) this.silencePhone();
       };
     });
@@ -62,19 +57,18 @@ export class Narrator {
       utterance.lang = voice.lang;
     }
     utterance.onend = onEnd;
-    this.speaking = utterance;
-    phoneSpeech.speak(this.speaking);
+    this.utteranceKeptFromGarbageCollection = utterance;
+    phoneSpeech.speak(this.utteranceKeptFromGarbageCollection);
   }
 }
 
 function playToEnd(buffer: AudioBuffer, signal: AbortSignal): Promise<void> {
-  return abortable(signal, (done) => {
+  return abortable(signal, (finish) => {
     const source = playSound(buffer);
-    source.onended = done;
-    // covers a browser that never reports the end
-    const timeout = setTimeout(done, buffer.duration * 1000 + 1500);
+    source.onended = finish;
+    const finishAnyway = setTimeout(finish, longestExpectedPlayback(buffer));
     return () => {
-      clearTimeout(timeout);
+      clearTimeout(finishAnyway);
       source.onended = null;
       source.stop();
     };

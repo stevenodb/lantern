@@ -1,10 +1,6 @@
 import { ROLE_IDS, ROLES, type RoleAsset, type RoleId } from "./roles";
 
-/**
- * What each recording in public/assets/voice says.
- * The screen shows this text, and a phone voice reads it.
- */
-const WRITTEN = {
+const UNIQUE_TRANSCRIPTS = {
   everyone_close: "Everyone, close your eyes.",
   everyone_wiggle: "Everyone, keep your eyes closed and reach out and move your card around slightly.",
   everyone_wake: "Everyone, wake up!",
@@ -53,31 +49,28 @@ const WRITTEN = {
   curator_wake: "Curator, wake up. You may place an artifact token face down on any player's card.",
 };
 
-type WrittenClip = keyof typeof WRITTEN;
+type UniqueClip = keyof typeof UNIQUE_TRANSCRIPTS;
 
-/** The calls that follow one pattern for every role. */
-type PatternedClip = `${RoleAsset}_close` | `expert_${RoleAsset}_wake` | `expert_doppelganger_${RoleAsset}`;
+type ClipOfEveryRole = `${RoleAsset}_close` | `expert_${RoleAsset}_wake` | `expert_doppelganger_${RoleAsset}`;
 
-/** The name of a recording. A misspelled name is a compile error. */
-export type Clip = WrittenClip | PatternedClip;
+export type Clip = UniqueClip | ClipOfEveryRole;
 
-function patternedLines(): Record<PatternedClip, string> {
-  const lines: Partial<Record<PatternedClip, string>> = {};
+function transcriptsOfEveryRole(): Record<ClipOfEveryRole, string> {
+  const transcripts: Partial<Record<ClipOfEveryRole, string>> = {};
   for (const id of ROLE_IDS) {
     const { title, asset } = ROLES[id];
     const who = GROUP_NAMES[id] ?? title;
-    lines[`${asset}_close`] = `${who}, close your eyes.`;
-    lines[`expert_${asset}_wake`] = `${who}, wake up.`;
-    lines[`expert_doppelganger_${asset}`] = `Doppelgänger, if you viewed the ${title} card, wake up.`;
+    transcripts[`${asset}_close`] = `${who}, close your eyes.`;
+    transcripts[`expert_${asset}_wake`] = `${who}, wake up.`;
+    transcripts[`expert_doppelganger_${asset}`] = `Doppelgänger, if you viewed the ${title} card, wake up.`;
   }
-  return lines as Record<PatternedClip, string>;
+  return transcripts as Record<ClipOfEveryRole, string>;
 }
 
 const GROUP_NAMES: Partial<Record<RoleId, string>> = { wolf: "Werewolves", mason: "Masons" };
 
-// a line written out above wins over the pattern
-const LINES: Record<Clip, string> = { ...patternedLines(), ...WRITTEN };
+const TRANSCRIPTS: Record<Clip, string> = { ...transcriptsOfEveryRole(), ...UNIQUE_TRANSCRIPTS };
 
-export const textOf = (...clips: Clip[]) => clips.map((clip) => LINES[clip]).join(" ");
+export const transcriptOf = (...clips: Clip[]) => clips.map((clip) => TRANSCRIPTS[clip]).join(" ");
 
 export const recordingUrl = (clip: Clip | "random_7") => `assets/voice/${clip}.mp3`;

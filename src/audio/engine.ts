@@ -1,48 +1,49 @@
+import { ignoreFailure } from "../async";
+
 declare global {
   interface Navigator {
-    /** Safari only. */
     audioSession?: { type: string };
   }
 }
 
 const LOAD_TIMEOUT_MS = 8000;
 
-let created: AudioContext | undefined;
-const files = new Map<string, Promise<AudioBuffer>>();
+let context: AudioContext | undefined;
+const sounds = new Map<string, Promise<AudioBuffer>>();
 
-export const isAudioStarted = () => created !== undefined;
-
-/**
- * The one audio context, created on first use and resumed if the browser suspended it.
- * Browsers only allow sound after a tap, so call this directly from click handlers.
- */
 export function audioContext(): AudioContext {
-  if (!created) {
-    // plays even with the ring switch off
-    if (navigator.audioSession) navigator.audioSession.type = "playback";
-    created = new AudioContext();
+  if (!context) {
+    playEvenWithRingSwitchOff();
+    context = new AudioContext();
   }
-  if (created.state !== "running") created.resume().catch(() => {});
-  return created;
+  if (context.state !== "running") context.resume().catch(ignoreFailure);
+  return context;
 }
 
-/** Fetches and decodes a sound file, once. A failed load is tried again next time. */
+/** Browsers only allow sound after a tap, so this has to be called directly from a click handler. */
+export function unlockAudioDuringTap() {
+  audioContext();
+}
+
+export function resumeAudioIfStarted() {
+  if (context) audioContext();
+}
+
 export function loadSound(url: string): Promise<AudioBuffer> {
-  let file = files.get(url);
-  if (!file) {
-    file = fetchAndDecode(url);
-    files.set(url, file);
-    file.catch(() => files.delete(url));
+  let sound = sounds.get(url);
+  if (!sound) {
+    sound = fetchAndDecode(url);
+    sounds.set(url, sound);
+    const allowRetry = () => sounds.delete(url);
+    sound.catch(allowRetry);
   }
-  return file;
+  return sound;
 }
 
-/** Plays a sound once, straight away. */
 export function playSound(buffer: AudioBuffer): AudioBufferSourceNode {
-  const context = audioContext();
-  const source = context.createBufferSource();
+  const source = audioContext().createBufferSource();
   source.buffer = buffer;
-  source.connect(context.destination);
+  source.connect(audioContext().destination);
   source.start();
   return source;
 }
@@ -51,4 +52,8 @@ async function fetchAndDecode(url: string): Promise<AudioBuffer> {
   const response = await fetch(url, { signal: AbortSignal.timeout(LOAD_TIMEOUT_MS) });
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   return audioContext().decodeAudioData(await response.arrayBuffer());
+}
+
+function playEvenWithRingSwitchOff() {
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
 }

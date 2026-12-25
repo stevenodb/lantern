@@ -2,15 +2,11 @@ interface RoleInfo {
   title: string;
   maxCopies: number;
   hint: string;
-  /** The name of its picture and recordings. */
   asset: string;
   isDaybreak?: true;
 }
 
-/**
- * The cards that can be in the deck, in the order of the setup screen.
- * The keys are the names used in saved settings.
- */
+// The keys are used in saved settings, so renaming one would lose people's decks.
 export const ROLES = {
   doppel: {
     title: "Doppelgänger",
@@ -135,7 +131,6 @@ export const ROLE_IDS = Object.keys(ROLES) as RoleId[];
 
 export const isDaybreak = (id: RoleId) => "isDaybreak" in ROLES[id];
 
-/** Pictures exist for every role, and for nudging your card. */
 export type Picture = RoleAsset | "wiggle";
 
 export const pictureUrl = (picture: Picture) => `assets/roles/${picture}.webp`;

@@ -1,29 +1,27 @@
-import { sleep } from "./abortable";
 import type { Background } from "./audio/background";
 import type { Narrator } from "./audio/narrator";
-import { type Clip, recordingUrl, textOf } from "./narration";
+import { ignoreFailure, sleep } from "./async";
+import { type Clip, recordingUrl, transcriptOf } from "./narration";
 import type { Step } from "./nightScript";
 import type { PlayScreen } from "./ui/playScreen";
 
-/** Spoken during the discussion, by seconds left. */
-export const COUNTDOWN_WARNINGS: Readonly<Record<number, Clip>> = { 60: "timer_1min", 30: "timer_30sec" };
+export const WARNINGS_BY_SECONDS_LEFT: Readonly<Record<number, Clip>> = {
+  60: "timer_1min",
+  30: "timer_30sec",
+};
 
 const TICK_MS = 200;
 
-const hasBackgroundSound = (step: Step) => step.kind !== "countdown" && step.kind !== "end";
+const hasBackgroundSound = ({ kind }: Step) => kind !== "discussion" && kind !== "reveal";
 
-/** Plays the steps of a night one after another, and handles pause and skip. */
 export class GamePlayer {
   private steps: Step[] = [];
   private index = 0;
-  private current = new AbortController();
+  private playback = new AbortController();
   private isPaused = false;
   private lastWarning?: Clip;
-
-  /** While waiting after a step: when that ends. */
   private waitEndsAt?: number;
-  /** After pausing during such a wait: how many milliseconds are left. */
-  private waitRemaining?: number;
+  private unfinishedWait?: number;
 
   constructor(
     private readonly narrator: Narrator,
@@ -37,36 +35,52 @@ export class GamePlayer {
     this.index = 0;
     this.lastWarning = undefined;
     this.setPaused(false);
-    this.background.start();
-    this.play();
+    this.background.fadeIn();
+    this.play((signal) => this.playFromCurrentStep(signal));
   }
 
   stop() {
-    this.current.abort();
+    this.playback.abort();
     this.narrator.silencePhone();
-    this.background.stop();
+    this.background.fadeOut();
   }
 
   togglePause() {
-    this.setPaused(!this.isPaused);
-    if (this.isPaused) {
-      this.waitRemaining = this.waitEndsAt && this.waitEndsAt - Date.now();
-      this.current.abort();
-      this.background.stop();
-    } else {
-      if (hasBackgroundSound(this.steps[this.index]!)) this.background.start();
-      // resume the rest of a wait, or else read the line again from the start
-      this.play(this.waitRemaining);
-    }
+    if (this.isPaused) this.resume();
+    else this.pause();
   }
 
   skip() {
     const next = this.steps[this.index + 1];
     if (!next) return;
     this.setPaused(false);
-    if (hasBackgroundSound(next)) this.background.start();
+    if (hasBackgroundSound(next)) this.background.fadeIn();
     this.index++;
-    this.play();
+    this.play((signal) => this.playFromCurrentStep(signal));
+  }
+
+  private pause() {
+    this.setPaused(true);
+    this.unfinishedWait = this.waitEndsAt && this.waitEndsAt - Date.now();
+    this.playback.abort();
+    this.background.fadeOut();
+  }
+
+  private resume() {
+    this.setPaused(false);
+    if (hasBackgroundSound(this.currentStep)) this.background.fadeIn();
+    const { unfinishedWait } = this;
+    this.play(async (signal) => {
+      if (unfinishedWait !== undefined) {
+        await this.waitAfterStep(this.currentStep, unfinishedWait, signal);
+        this.index++;
+      }
+      await this.playFromCurrentStep(signal);
+    });
+  }
+
+  private get currentStep(): Step {
+    return this.steps[this.index]!;
   }
 
   private setPaused(paused: boolean) {
@@ -74,45 +88,51 @@ export class GamePlayer {
     this.screen.showPaused(paused);
   }
 
-  /** Runs from the current step to the end. With `resumeWait`, that step is not read again. */
-  private play(resumeWait?: number) {
-    this.current.abort();
-    const { signal } = (this.current = new AbortController());
-    this.run(signal, resumeWait).catch((error) => {
+  private play(playSteps: (signal: AbortSignal) => Promise<void>) {
+    this.playback.abort();
+    const { signal } = (this.playback = new AbortController());
+    playSteps(signal).catch((error) => {
       if (!signal.aborted) throw error;
     });
   }
 
-  private async run(signal: AbortSignal, resumeWait?: number) {
-    for (; this.index < this.steps.length; this.index++) {
-      const step = this.steps[this.index]!;
-      this.waitEndsAt = undefined;
-      if (resumeWait === undefined) {
-        this.screen.show(step);
-        if (!hasBackgroundSound(step)) this.background.stop();
-        if (step.kind === "end") return;
-        if (step.kind === "spoken") await this.narrator.say(step.text, step.clips.map(recordingUrl), signal);
-      }
-      await this.waitAfter(step, resumeWait ?? step.waitSeconds * 1000, signal);
-      resumeWait = undefined;
+  private async playFromCurrentStep(signal: AbortSignal) {
+    while (this.currentStep.kind !== "reveal") {
+      await this.playStep(this.currentStep, signal);
+      this.index++;
     }
+    this.show(this.currentStep);
   }
 
-  private async waitAfter(step: Step, milliseconds: number, signal: AbortSignal) {
+  private async playStep(step: Step, signal: AbortSignal) {
+    this.waitEndsAt = undefined;
+    this.show(step);
+    if (step.kind === "spoken") await this.narrator.say(step.text, step.clips.map(recordingUrl), signal);
+    await this.waitAfterStep(step, step.pauseAfterSeconds * 1000, signal);
+  }
+
+  private show(step: Step) {
+    this.screen.show(step);
+    if (!hasBackgroundSound(step)) this.background.fadeOut();
+  }
+
+  private async waitAfterStep(step: Step, milliseconds: number, signal: AbortSignal) {
     const end = Date.now() + milliseconds;
     this.waitEndsAt = end;
     for (let left = milliseconds; left > 0; left = end - Date.now()) {
-      if (step.kind === "countdown") this.showCountdown(Math.ceil(left / 1000), signal);
+      if (step.kind === "discussion") {
+        const secondsLeft = Math.ceil(left / 1000);
+        this.screen.showClock(secondsLeft);
+        this.warnOnce(secondsLeft, signal);
+      }
       await sleep(Math.min(TICK_MS, left), signal);
     }
   }
 
-  private showCountdown(seconds: number, signal: AbortSignal) {
-    this.screen.showClock(seconds);
-    const warning = COUNTDOWN_WARNINGS[seconds];
+  private warnOnce(secondsLeft: number, signal: AbortSignal) {
+    const warning = WARNINGS_BY_SECONDS_LEFT[secondsLeft];
     if (!warning || warning === this.lastWarning) return;
     this.lastWarning = warning;
-    // the clock keeps running meanwhile; this only fails when the game moves on
-    this.narrator.say(textOf(warning), [recordingUrl(warning)], signal).catch(() => {});
+    this.narrator.say(transcriptOf(warning), [recordingUrl(warning)], signal).catch(ignoreFailure);
   }
 }

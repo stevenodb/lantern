@@ -3,7 +3,6 @@ const { PI, sin, exp, random, floor } = Math;
 
 const whiteNoise = () => random() * 2 - 1;
 
-/** A few seconds of generated wind, fireplace, crickets or heartbeat. */
 export function generateNoise(kind: string, sampleRate: number): Float32Array<ArrayBuffer> {
   const samples = new Float32Array(sampleRate * SECONDS);
   let rumble = 0;

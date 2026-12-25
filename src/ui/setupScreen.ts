@@ -19,10 +19,8 @@ interface SetupActions {
   onTestVoice: () => void;
 }
 
-/** The settings that are a number with buttons. */
 type NumberSetting = "players" | "secondsToAct" | "secondsBetweenCalls" | "discussionMinutes";
 
-/** The first screen: choosing the deck and the night settings. */
 export class SetupScreen {
   private readonly root = element("setup", HTMLElement);
   private readonly startButton = element("start", HTMLButtonElement);
@@ -146,7 +144,6 @@ export class SetupScreen {
 
   private bindVoiceSelect() {
     this.listVoices();
-    // browsers may deliver the voices late
     if (phoneSpeech) phoneSpeech.onvoiceschanged = () => this.listVoices();
     this.voiceSelect.onchange = () => {
       this.settings.voice = this.voiceSelect.value;
@@ -154,7 +151,6 @@ export class SetupScreen {
     };
   }
 
-  /** The narrator, then the phone's English voices. */
   private listVoices() {
     const { voice } = this.settings;
     const english = phoneSpeech?.getVoices().filter(({ lang }) => /^en/i.test(lang)) ?? [];
@@ -168,7 +164,6 @@ export class SetupScreen {
   }
 }
 
-/** Whether the deck fits the number of players, and what to tell them. */
 function deckStatus(settings: Settings): { text: string; isReady: boolean } {
   const have = ROLE_IDS.reduce((total, role) => total + copiesOf(settings, role), 0);
   const need = settings.players + 3;

@@ -9,7 +9,6 @@ interface StepperOptions {
   onChange: () => void;
 }
 
-/** A number with a minus and a plus button. */
 export class Stepper {
   private readonly output = create("output");
   private readonly fewer: HTMLButtonElement;
@@ -24,7 +23,6 @@ export class Stepper {
     container.append(this.fewer, this.output, this.more);
   }
 
-  /** Shows the current value and disables the button that would leave the range. */
   refresh() {
     const { get, min, max } = this.options;
     this.output.textContent = String(get());

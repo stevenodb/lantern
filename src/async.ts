@@ -1,16 +1,14 @@
-/** Waits this long. Rejects as soon as the signal is aborted. */
+export const ignoreFailure = () => {};
+
 export function sleep(milliseconds: number, signal: AbortSignal): Promise<void> {
-  return abortable(signal, (done) => {
-    const timer = setTimeout(done, milliseconds);
+  return abortable(signal, (finish) => {
+    const timer = setTimeout(finish, milliseconds);
     return () => clearTimeout(timer);
   });
 }
 
-/**
- * Turns something that reports back with a callback into a promise that can be aborted.
- * `start` receives that callback and returns how to clean up; `cleanUp` runs exactly once, whichever comes first.
- */
-export function abortable(signal: AbortSignal, start: (done: () => void) => () => void): Promise<void> {
+/** Wraps a callback API in a promise. `start` returns the clean-up, which runs on finishing and on aborting. */
+export function abortable(signal: AbortSignal, start: (finish: () => void) => () => void): Promise<void> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const onAbort = () => {

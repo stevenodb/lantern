@@ -9,46 +9,48 @@ const settingsWith = (roles: RoleId[], changes: Partial<Settings> = {}): Setting
   ...changes,
 });
 
-/** Every recording of the night, in the order it is played. */
-const recordings = (roles: RoleId[], changes?: Partial<Settings>) =>
+const recordingsPlayed = (roles: RoleId[], changes?: Partial<Settings>) =>
   nightScript(settingsWith(roles, changes)).flatMap((step) => (step.kind === "spoken" ? step.clips : []));
 
 describe("nightScript", () => {
   it("opens and closes the night even without night roles", () => {
-    expect(recordings([])).toEqual([
+    expect(recordingsPlayed([])).toEqual([
       "everyone_close",
       "everyone_wiggle",
       "everyone_wake",
       "everyone_timeisup_321vote",
     ]);
-    expect(nightScript(settingsWith([])).at(-1)?.kind).toBe("end");
+    expect(nightScript(settingsWith([])).at(-1)?.kind).toBe("reveal");
   });
 
   it("calls the roles in night order", () => {
-    const calls = recordings(["drunk", "seer", "sentinel"]).filter((clip) => clip.endsWith("_wake"));
+    const calls = recordingsPlayed(["drunk", "seer", "sentinel"]).filter((clip) => clip.endsWith("_wake"));
     expect(calls).toEqual(["sentinel_wake", "seer_wake", "drunk_wake", "everyone_wake"]);
   });
 
   it("lets the Doppelgänger repeat a late role", () => {
-    const clips = recordings(["doppel", "insomniac"]);
+    const clips = recordingsPlayed(["doppel", "insomniac"]);
     expect(clips.indexOf("doppelganger_insomniac")).toBeGreaterThan(clips.indexOf("insomniac_close"));
-    // nothing to copy straight away, so the wake call doesn't mention acting
-    expect(clips).toContain("doppelganger_verb_wake");
+  });
+
+  it("only tells the Doppelgänger to act now if a card allows it", () => {
+    expect(recordingsPlayed(["doppel", "insomniac"])).toContain("doppelganger_verb_wake");
+    expect(recordingsPlayed(["doppel", "seer"])).toContain("doppelganger_wake");
   });
 
   it("has the Dream Wolf raise a thumb and put it away", () => {
-    const clips = recordings(["wolf", "dream"]);
+    const clips = recordingsPlayed(["wolf", "dream"]);
     expect(clips).toContain("werewolf_dreamwolf_wake");
     expect(clips).toContain("werewolf_dreamwolf_thumb");
     expect(clips).not.toContain("werewolf_wake");
   });
 
   it("calls no werewolves for a Dream Wolf alone", () => {
-    expect(recordings(["dream"])).not.toContain("werewolf_close");
+    expect(recordingsPlayed(["dream"])).not.toContain("werewolf_close");
   });
 
   it("uses the short recordings for short calls", () => {
-    const clips = recordings(["seer"], { shortCalls: true });
+    const clips = recordingsPlayed(["seer"], { shortCalls: true });
     expect(clips).toContain("expert_seer_wake");
     expect(clips).not.toContain("seer_wake");
   });
@@ -57,8 +59,10 @@ describe("nightScript", () => {
     const night = nightScript(
       settingsWith(["seer"], { secondsToAct: 11, secondsBetweenCalls: 4, discussionMinutes: 2 }),
     );
-    expect(night.filter((step) => step.picture === "seer").map((step) => step.waitSeconds)).toEqual([11, 4]);
-    expect(night.find((step) => step.kind === "countdown")?.waitSeconds).toBe(120);
+    expect(night.filter((step) => step.picture === "seer").map((step) => step.pauseAfterSeconds)).toEqual([
+      11, 4,
+    ]);
+    expect(night.find((step) => step.kind === "discussion")?.pauseAfterSeconds).toBe(120);
   });
 
   it.each([false, true])("has a text for every step (short calls: %s)", (shortCalls) => {

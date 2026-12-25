@@ -1,11 +1,12 @@
+import { ignoreFailure } from "./async";
 import { Background } from "./audio/background";
-import { audioContext, isAudioStarted, loadSound, playSound } from "./audio/engine";
+import { loadSound, playSound, resumeAudioIfStarted, unlockAudioDuringTap } from "./audio/engine";
 import { Narrator } from "./audio/narrator";
-import { COUNTDOWN_WARNINGS, GamePlayer } from "./gamePlayer";
+import { GamePlayer, WARNINGS_BY_SECONDS_LEFT } from "./gamePlayer";
 import { recordingUrl } from "./narration";
 import { nightScript, type Step } from "./nightScript";
 import { keepScreenOn, letScreenSleep } from "./screenLock";
-import { loadSettings, usesRecordedNarrator } from "./settings";
+import { loadSettings, NO_BACKGROUND_SOUND, usesRecordedNarrator } from "./settings";
 import { PlayScreen } from "./ui/playScreen";
 import { SetupScreen } from "./ui/setupScreen";
 
@@ -22,8 +23,8 @@ const playScreen = new PlayScreen({
 });
 const player = new GamePlayer(narrator, background, playScreen);
 const setupScreen = new SetupScreen(settings, {
-  onTap: playTap,
-  onSoundChanged: previewSound,
+  onTap: playTapSound,
+  onSoundChanged: previewBackgroundSound,
   onStart: beginNight,
   onTestVoice: testVoice,
 });
@@ -31,12 +32,11 @@ const setupScreen = new SetupScreen(settings, {
 function beginNight() {
   stopVoiceTest();
   clearTimeout(soundPreview);
-  // sound has to be unlocked here, during the tap
-  audioContext();
-  narrator.unlockPhoneVoice();
+  unlockAudioDuringTap();
+  narrator.unlockPhoneVoiceDuringTap();
 
   const night = nightScript(settings);
-  if (usesRecordedNarrator(settings)) preload(night);
+  if (usesRecordedNarrator(settings)) preloadRecordings(night);
 
   setupScreen.isVisible = false;
   playScreen.isVisible = true;
@@ -53,41 +53,37 @@ function endGame() {
   scrollTo(0, 0);
 }
 
-/** Fetches this night's recordings up front. */
-function preload(night: Step[]) {
+function preloadRecordings(night: Step[]) {
   const clips = night.flatMap((step) => (step.kind === "spoken" ? step.clips : []));
-  for (const clip of [...clips, ...Object.values(COUNTDOWN_WARNINGS)]) {
-    loadSound(recordingUrl(clip)).catch(() => {}); // tried again when its turn comes
+  for (const clip of [...clips, ...Object.values(WARNINGS_BY_SECONDS_LEFT)]) {
+    loadSound(recordingUrl(clip)).catch(ignoreFailure);
   }
 }
 
-function playTap() {
-  audioContext();
-  loadSound("assets/tap.mp3").then(playSound, () => {});
+function playTapSound() {
+  unlockAudioDuringTap();
+  loadSound("assets/tap.mp3").then(playSound).catch(ignoreFailure);
 }
 
 let soundPreview: number | undefined;
 
-/** Lets the chosen background sound play for a moment. */
-function previewSound() {
+function previewBackgroundSound() {
   clearTimeout(soundPreview);
-  if (!settings.backgroundSound) return background.stop();
-  audioContext();
-  background.start();
-  soundPreview = window.setTimeout(() => {
-    if (setupScreen.isVisible) background.stop();
-  }, SOUND_PREVIEW_MS);
+  if (settings.backgroundSound === NO_BACKGROUND_SOUND) return background.fadeOut();
+  unlockAudioDuringTap();
+  background.fadeIn();
+  soundPreview = window.setTimeout(() => background.fadeOut(), SOUND_PREVIEW_MS);
 }
 
 let voiceTest = new AbortController();
 
 function testVoice() {
   stopVoiceTest();
-  audioContext();
+  unlockAudioDuringTap();
   voiceTest = new AbortController();
   narrator
     .say("The lantern is lit. Can everyone hear me?", [recordingUrl("random_7")], voiceTest.signal)
-    .catch(() => {}); // stopped halfway
+    .catch(ignoreFailure);
 }
 
 function stopVoiceTest() {
@@ -95,14 +91,15 @@ function stopVoiceTest() {
   narrator.silencePhone();
 }
 
-document.addEventListener("visibilitychange", () => {
+function resumeAfterReturningToGame() {
   if (document.hidden || !playScreen.isVisible) return;
-  // both are lost while the page is in the background
   keepScreenOn();
-  if (isAudioStarted()) audioContext();
-});
-
-// not while developing, where it would cache files that are about to change
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  resumeAudioIfStarted();
 }
+
+function enableOfflineUse() {
+  navigator.serviceWorker?.register("sw.js").catch(ignoreFailure);
+}
+
+document.addEventListener("visibilitychange", resumeAfterReturningToGame);
+if (import.meta.env.PROD) enableOfflineUse();

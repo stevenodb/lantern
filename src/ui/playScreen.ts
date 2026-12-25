@@ -1,5 +1,5 @@
 import type { Step } from "../nightScript";
-import { pictureUrl } from "../roles";
+import { type Picture, pictureUrl } from "../roles";
 import { element } from "./dom";
 
 interface PlayActions {
@@ -8,7 +8,6 @@ interface PlayActions {
   onStop: () => void;
 }
 
-/** The screen shown during the night. */
 export class PlayScreen {
   private readonly root = element("play", HTMLElement);
   private readonly picture = element("art", HTMLImageElement);
@@ -35,20 +34,21 @@ export class PlayScreen {
   }
 
   show({ kind, title, text, picture }: Step) {
-    // the step's picture takes the place of the lamp
-    if (picture) this.picture.src = pictureUrl(picture);
-    this.picture.hidden = !picture;
-    // an SVG element has no "hidden" property, only the attribute
-    this.lamp.toggleAttribute("hidden", !!picture);
-
+    this.showPictureOrLamp(picture);
     this.title.textContent = title;
     this.line.textContent = text;
     this.clock.textContent = "";
 
-    const isEnd = kind === "end";
+    const isEnd = kind === "reveal";
     this.pauseButton.hidden = isEnd;
     this.skipButton.hidden = isEnd;
     this.stopButton.textContent = isEnd ? "New game" : "End game";
+  }
+
+  private showPictureOrLamp(picture?: Picture) {
+    if (picture) this.picture.src = pictureUrl(picture);
+    this.picture.hidden = !picture;
+    this.lamp.toggleAttribute("hidden", !!picture);
   }
 
   showClock(secondsLeft: number) {

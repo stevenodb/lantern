@@ -1,10 +1,8 @@
 import { ROLE_IDS, type RoleId } from "./roles";
 
-/** An empty voice means the recorded narrator. */
 export const RECORDED_NARRATOR = "";
-
-/** The phone's own default voice. Any other value is the id of a specific phone voice. */
 export const PHONE_DEFAULT_VOICE = "phone";
+export const NO_BACKGROUND_SOUND = "";
 
 export type Cards = Partial<Record<RoleId, number>>;
 
@@ -12,7 +10,6 @@ export interface Settings {
   players: number;
   cards: Cards;
   loneWolfMayLook: boolean;
-  /** "" is off, "rec:name" a recorded scene, anything else a generated noise. */
   backgroundSound: string;
   shortCalls: boolean;
   secondsToAct: number;
@@ -40,21 +37,17 @@ export const hasAny = (settings: Settings, ...roles: RoleId[]) =>
 
 export const usesRecordedNarrator = (settings: Settings) => settings.voice === RECORDED_NARRATOR;
 
-// The stored names are those of the earlier JavaScript version, so saved choices carry over.
 const STORAGE_KEY = "lantern";
 
 export function loadSettings(): Settings {
-  const settings = defaultSettings();
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
-    return isRecord(stored) ? restore(stored, settings) : settings;
-  } catch {
-    return settings; // unreadable or blocked storage
-  }
+  const stored = readStorageIfAllowed();
+  return isRecord(stored) ? restore(stored, defaultSettings()) : defaultSettings();
 }
 
+// The first version chose these stored names, and saved some numbers as text.
+// Renaming them would lose people's saved settings.
 export function saveSettings(settings: Settings) {
-  const stored = {
+  writeStorageIfAllowed({
     players: settings.players,
     counts: settings.cards,
     lone: settings.loneWolfMayLook,
@@ -64,12 +57,7 @@ export function saveSettings(settings: Settings) {
     gap: settings.secondsBetweenCalls,
     talk: settings.discussionMinutes,
     voice: settings.voice,
-  };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
-  } catch {
-    // private browsing can refuse storage; the game works without it
-  }
+  });
 }
 
 function restore(stored: Record<string, unknown>, fallback: Settings): Settings {
@@ -97,12 +85,28 @@ function restoreCards(counts: Record<string, unknown>): Cards {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-/** Earlier versions saved some numbers as text. */
 function numberOr(value: unknown, fallback: number): number {
-  const number = typeof value === "string" && value !== "" ? Number(value) : value;
+  const isText = typeof value === "string" && value !== "";
+  const number = isText ? Number(value) : value;
   return typeof number === "number" && Number.isInteger(number) ? number : fallback;
 }
 
 const booleanOr = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
 
 const stringOr = (value: unknown, fallback: string) => (typeof value === "string" ? value : fallback);
+
+function readStorageIfAllowed(): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+  } catch {
+    return undefined;
+  }
+}
+
+function writeStorageIfAllowed(value: object) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+  } catch {
+    return;
+  }
+}
