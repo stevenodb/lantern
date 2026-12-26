@@ -1,4 +1,10 @@
+import { ROLE_IDS, type RoleId } from "./roles";
 import { cardsNeeded, copiesOf, hasAny, type Settings } from "./settings";
+
+/** One entry for each physical card, so a role with two copies is in there twice. */
+export function cardsToTake(settings: Settings): RoleId[] {
+  return ROLE_IDS.flatMap((role) => Array<RoleId>(copiesOf(settings, role)).fill(role));
+}
 
 export function dealingInstructions(settings: Settings): string[] {
   const instructions = [

@@ -342,6 +342,16 @@ dialog .btns {
   color: var(--amber);
   font-weight: 700;
 }
+.cards-to-take {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.cards-to-take img {
+  width: 100%;
+  aspect-ratio: 1;
+}
 #deck-tip {
   text-align: center;
 }

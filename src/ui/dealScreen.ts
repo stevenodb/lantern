@@ -1,4 +1,5 @@
-import { dealingInstructions, deckTip } from "../dealing";
+import { cardsToTake, dealingInstructions, deckTip } from "../dealing";
+import { pictureUrl, ROLES, type RoleId } from "../roles";
 import type { Settings } from "../settings";
 import { create, element } from "./dom";
 
@@ -18,12 +19,9 @@ export class DealScreen {
   }
 
   show(settings: Settings) {
-    const items = dealingInstructions(settings).map((instruction) => {
-      const item = create("li");
-      item.textContent = instruction;
-      return item;
-    });
-    this.instructions.replaceChildren(...items);
+    const takeCards = createStep("Take these cards out of the box.");
+    takeCards.append(createPictures(cardsToTake(settings)));
+    this.instructions.replaceChildren(takeCards, ...dealingInstructions(settings).map(createStep));
     this.tip.textContent = deckTip(settings);
     this.root.hidden = false;
   }
@@ -31,4 +29,23 @@ export class DealScreen {
   hide() {
     this.root.hidden = true;
   }
+}
+
+function createStep(instruction: string): HTMLElement {
+  const step = create("li");
+  step.textContent = instruction;
+  return step;
+}
+
+function createPictures(roles: RoleId[]): HTMLElement {
+  const pictures = create("div", "cards-to-take");
+  pictures.append(...roles.map(createPicture));
+  return pictures;
+}
+
+function createPicture(role: RoleId): HTMLElement {
+  const picture = create("img");
+  picture.alt = ROLES[role].title;
+  picture.src = pictureUrl(ROLES[role].asset);
+  return picture;
 }

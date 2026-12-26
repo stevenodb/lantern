@@ -49,6 +49,19 @@ test("explains the selected cards", async ({ game, page }) => {
   await expect(page.locator("#card-guide")).toBeHidden();
 });
 
+test("shows a picture of every card to take out of the box", async ({ game, page }) => {
+  await page.setViewportSize({ width: 320, height: 454 });
+  await game.open({ cards: { wolf: 2, seer: 1, robber: 1, drunk: 1, witch: 1 } });
+  await game.deal.click();
+  const pictures = page.locator("#dealing-instructions img");
+  const names = await pictures.evaluateAll((images: HTMLImageElement[]) => images.map(({ alt }) => alt));
+  expect(names).toEqual(["Werewolf", "Werewolf", "Seer", "Robber", "Drunk", "Witch"]);
+  await expect
+    .poll(() => pictures.evaluateAll((images: HTMLImageElement[]) => images.every((i) => i.naturalWidth > 0)))
+    .toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test("explains how to deal, and goes back to the same cards", async ({ game, page }) => {
   await game.open({ cards: { alpha: 1, mystic: 1, seer: 1, robber: 1, witch: 1, drunk: 1 } });
   await game.deal.click();
