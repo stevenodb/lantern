@@ -25,7 +25,7 @@ body {
     sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
-#setup::before {
+main::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -49,6 +49,12 @@ header {
   align-items: center;
   gap: 14px;
   margin-bottom: 12px;
+}
+header,
+#deal > h1,
+#deal > p,
+#dealing-instructions,
+#narration {
   --halo: 0 0 5px var(--bg);
   text-shadow: var(--halo), var(--halo), var(--halo), var(--halo), var(--halo), var(--halo);
 }
@@ -390,6 +396,7 @@ dialog .btns {
   flex-wrap: wrap;
 }
 .cards-to-take span {
+  text-shadow: none;
   padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -451,6 +458,9 @@ dialog .btns {
 }
 .settings .row:last-child {
   border-bottom: 0;
+}
+:where(#play > div) .plain {
+  background: var(--bg);
 }
 .controls {
   display: flex;
