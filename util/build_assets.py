@@ -52,7 +52,7 @@ def source(name):
 
 # check the originals are there before throwing away the current assets/
 if not (art / "images").is_dir() or not (art / "audio" / "background").is_dir():
-    raise SystemExit(f"Originals not found in {art} (unzip art.zip first)")
+    raise SystemExit(f"Originals not found in {art} (copy the original artwork and recordings there first)")
 for name in VOICE:
     source(name)
 
