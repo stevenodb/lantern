@@ -23,11 +23,6 @@ export class Narrator {
     phoneSpeech()?.cancel();
   }
 
-  /** iOS only lets a page speak later on if it has already spoken during a tap. */
-  unlockBackupVoiceDuringTap() {
-    phoneSpeech()?.speak(new SpeechSynthesisUtterance(""));
-  }
-
   private sayWithBackupVoice(text: string, signal: AbortSignal): Promise<void> {
     return abortable(signal, (finish) => {
       const finishAnyway = setTimeout(finish, longestExpectedSpeech(text));

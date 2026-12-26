@@ -128,7 +128,7 @@ function listenToSound() {
     value: {
       cancel: () => {},
       speak: (utterance: SpeechSynthesisUtterance) => {
-        if (utterance.text) window.heard.push(`backup voice: ${utterance.text}`);
+        window.heard.push(`backup voice: ${utterance.text}`);
         setTimeout(() => utterance.onend?.(new Event("end") as SpeechSynthesisEvent), 100);
       },
     },

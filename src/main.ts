@@ -73,7 +73,6 @@ function showPlayScreen() {
 
 function prepareSoundDuringTap(night: Step[]) {
   unlockAudioDuringTap();
-  narrator.unlockBackupVoiceDuringTap();
   preloadRecordings(night);
 }
 
