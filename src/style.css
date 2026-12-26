@@ -5,6 +5,7 @@
   --ink: #f3ead7;
   --dim: #a9b8ad;
   --amber: #f2a93b;
+  --danger: #b3362b;
   color-scheme: dark;
 }
 * {
@@ -116,11 +117,17 @@ input[type="checkbox"] {
   font-weight: 700;
   font-size: 19px;
 }
-.plain {
+.plain,
+.danger {
   padding: 12px 18px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: none;
+}
+.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  font-weight: 700;
 }
 .bar {
   display: flex;
@@ -419,7 +426,8 @@ dialog .btns {
 #pause.paused .pause-icon {
   display: none;
 }
-#pause.paused {
+#pause.paused,
+#stop.new-game {
   border-color: var(--amber);
   background: var(--amber);
   color: #1b1408;

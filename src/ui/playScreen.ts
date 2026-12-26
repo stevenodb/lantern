@@ -55,6 +55,7 @@ export class PlayScreen {
     this.pauseButton.hidden = this.isGameOver;
     this.skipButton.hidden = this.isGameOver;
     this.stopButton.textContent = this.isGameOver ? "New game" : "End game";
+    this.stopButton.classList.toggle("new-game", this.isGameOver);
   }
 
   private showPictureOrLamp(picture?: Picture) {

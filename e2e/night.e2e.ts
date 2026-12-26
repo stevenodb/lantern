@@ -104,6 +104,21 @@ test("asks before ending the game", async ({ game, page }) => {
   await expect(game.deal).toBeVisible();
 });
 
+test("highlights New game on the last screen, but not End game during the night", async ({ game, page }) => {
+  const amber = "rgb(242, 169, 59)";
+  const button = page.locator("#stop");
+  await game.open({ cards: seerDeck });
+  await game.begin();
+  await game.skipTo("Reveal");
+  await expect(button).toHaveText("New game");
+  await expect(button).toHaveCSS("background-color", amber);
+
+  await button.click();
+  await game.begin();
+  await expect(button).toHaveText("End game");
+  await expect(button).not.toHaveCSS("background-color", amber);
+});
+
 test.describe("without the recordings", () => {
   test.use({ serviceWorkers: "block" });
 
