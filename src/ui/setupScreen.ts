@@ -1,5 +1,13 @@
 import { CARD_SETS, ROLE_IDS } from "../roles";
-import { cardsNeeded, copiesOf, hasAny, saveSettings, type Settings } from "../settings";
+import {
+  cardsNeeded,
+  copiesOf,
+  defaultSettings,
+  hasAny,
+  RECORDED_SCENE_PREFIX,
+  saveSettings,
+  type Settings,
+} from "../settings";
 import { showCardGuide } from "./cardGuide";
 import { CardSetPanel } from "./cardSetPanel";
 import { element } from "./dom";
@@ -49,6 +57,13 @@ export class SetupScreen {
 
   set isVisible(visible: boolean) {
     this.root.hidden = !visible;
+  }
+
+  withoutRecordedScenes() {
+    element("recorded-scenes", HTMLOptGroupElement).remove();
+    if (!this.settings.backgroundSound.startsWith(RECORDED_SCENE_PREFIX)) return;
+    this.settings.backgroundSound = defaultSettings().backgroundSound;
+    element("sound", HTMLSelectElement).value = this.settings.backgroundSound;
   }
 
   private settingsChangedByTap() {

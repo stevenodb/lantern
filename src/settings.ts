@@ -2,6 +2,7 @@ import { type CardSet, ROLE_IDS, type RoleId } from "./roles";
 import { isRecord, readIfAllowed, writeIfAllowed } from "./storage";
 
 export const NO_BACKGROUND_SOUND = "";
+export const RECORDED_SCENE_PREFIX = "rec:";
 
 export type Cards = Partial<Record<RoleId, number>>;
 

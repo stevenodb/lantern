@@ -1,8 +1,9 @@
 import { cardsToTake, dealingInstructions, deckTip } from "../dealing";
-import { pictureUrl, ROLES, type RoleId } from "../roles";
+import { ROLES, type RoleId } from "../roles";
 import { canKeepScreenOn } from "../screenLock";
 import type { Settings } from "../settings";
 import { create, element } from "./dom";
+import { loadPicture } from "./picture";
 
 interface DealActions {
   onBegin: () => void;
@@ -46,8 +47,15 @@ function createPictures(roles: RoleId[]): HTMLElement {
 }
 
 function createPicture(role: RoleId): HTMLElement {
+  const { title, asset } = ROLES[role];
   const picture = create("img");
-  picture.alt = ROLES[role].title;
-  picture.src = pictureUrl(ROLES[role].asset);
+  picture.alt = title;
+  loadPicture(picture, asset, () => picture.replaceWith(createName(title)));
   return picture;
+}
+
+function createName(title: string): HTMLElement {
+  const name = create("span");
+  name.textContent = title;
+  return name;
 }

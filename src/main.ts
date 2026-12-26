@@ -126,6 +126,11 @@ function resumeAfterReturningToGame() {
   resumeAudioIfStarted();
 }
 
+async function adaptToMissingAssets() {
+  const list = await fetch("assets/list.json");
+  if (list.status === 404) setupScreen.withoutRecordedScenes();
+}
+
 function enableOfflineUse() {
   navigator.serviceWorker?.register("sw.js").catch(ignoreFailure);
 }
@@ -133,5 +138,6 @@ function enableOfflineUse() {
 const savedGame = loadSavedGame();
 if (savedGame) restoreGame(savedGame);
 
+adaptToMissingAssets().catch(ignoreFailure);
 document.addEventListener("visibilitychange", resumeAfterReturningToGame);
 if (import.meta.env.PROD) enableOfflineUse();

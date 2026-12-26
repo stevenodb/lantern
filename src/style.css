@@ -237,6 +237,11 @@ dialog .btns {
   font-size: clamp(11px, 3.5vw, 15px);
   line-height: 1.2;
 }
+.card:not(:has(img)) {
+  justify-content: center;
+  min-height: 74px;
+  padding-inline: 8px;
+}
 .card img {
   width: 100%;
   max-width: 120px;
@@ -264,6 +269,9 @@ dialog .btns {
   color: #1b1408;
   font-size: 15px;
   line-height: 24px;
+}
+.card:not(:has(img))[aria-pressed="true"]::after {
+  top: -9px;
 }
 .main:disabled {
   background: var(--panel);
@@ -355,6 +363,17 @@ dialog .btns {
   grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
   gap: 8px;
   margin-top: 10px;
+}
+.cards-to-take:has(span) {
+  display: flex;
+  flex-wrap: wrap;
+}
+.cards-to-take span {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 16px;
 }
 .cards-to-take img {
   width: 100%;

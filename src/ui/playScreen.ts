@@ -1,6 +1,7 @@
 import type { Step } from "../nightScript";
-import { type Picture, pictureUrl } from "../roles";
+import type { Picture } from "../roles";
 import { element } from "./dom";
+import { isMissing, loadPicture } from "./picture";
 
 interface PlayActions {
   onBack: () => void;
@@ -59,9 +60,10 @@ export class PlayScreen {
   }
 
   private showPictureOrLamp(picture?: Picture) {
-    if (picture) this.picture.src = pictureUrl(picture);
-    this.picture.hidden = !picture;
-    this.lamp.toggleAttribute("hidden", !!picture);
+    const hasPicture = picture !== undefined && !isMissing(picture);
+    if (hasPicture) loadPicture(this.picture, picture, () => this.showPictureOrLamp());
+    this.picture.hidden = !hasPicture;
+    this.lamp.toggleAttribute("hidden", hasPicture);
   }
 
   showClock(secondsLeft: number) {

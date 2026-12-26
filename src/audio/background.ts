@@ -1,10 +1,9 @@
 import { ignoreFailure } from "../async";
-import { NO_BACKGROUND_SOUND, type Settings } from "../settings";
+import { NO_BACKGROUND_SOUND, RECORDED_SCENE_PREFIX, type Settings } from "../settings";
 import { audioContext, loadSound } from "./engine";
 import { generateNoise } from "./noise";
 
 const VOLUME = 0.3;
-const RECORDED_SCENE_PREFIX = "rec:";
 const BLEND_SECONDS = 0.25;
 
 interface Loop {

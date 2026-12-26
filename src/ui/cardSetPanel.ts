@@ -1,6 +1,7 @@
-import { type CardSet, pictureUrl, ROLE_IDS, ROLES, type RoleId, setOf } from "../roles";
+import { type CardSet, ROLE_IDS, ROLES, type RoleId, setOf } from "../roles";
 import { type Cards, copiesOf, DEFAULT_CARDS, type Settings } from "../settings";
 import { create, element } from "./dom";
+import { createPictureBesideName } from "./picture";
 
 const TITLES: Record<CardSet, string> = { "one-night": "One Night", daybreak: "Daybreak" };
 
@@ -69,10 +70,7 @@ export class CardSetPanel {
     const button = create("button", "card");
     button.type = "button";
     if (maxCopies > 1) button.ariaLabel = `${title}, ${copy} of ${maxCopies}`;
-    const face = create("img");
-    face.alt = "";
-    face.src = pictureUrl(asset);
-    button.append(face, title);
+    button.append(createPictureBesideName(asset), title);
     const card = { role, copy, button };
     button.onclick = () => this.toggleCard(card);
     return card;

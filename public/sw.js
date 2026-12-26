@@ -20,7 +20,7 @@ self.addEventListener("fetch", (event) => {
 
 async function saveAllFiles() {
   const list = await fetch("assets/list.json");
-  const picturesAndSounds = await list.json();
+  const picturesAndSounds = list.ok ? await list.json() : [];
   const cache = await caches.open(CACHE);
   await cache.addAll([...BUILT_FILES, ...picturesAndSounds]);
 }
