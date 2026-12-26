@@ -1,5 +1,4 @@
 import { CARD_SETS, ROLE_IDS } from "../roles";
-import { canKeepScreenOn } from "../screenLock";
 import { cardsNeeded, copiesOf, hasAny, saveSettings, type Settings } from "../settings";
 import { showCardGuide } from "./cardGuide";
 import { CardSetPanel } from "./cardSetPanel";
@@ -40,7 +39,6 @@ export class SetupScreen {
     element("test", HTMLButtonElement).onclick = actions.onTestSound;
     this.startButton.onclick = actions.onDeal;
     this.explainButton.onclick = () => showCardGuide(settings);
-    element("awake", HTMLElement).hidden = canKeepScreenOn;
 
     this.refresh();
   }

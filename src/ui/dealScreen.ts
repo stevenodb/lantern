@@ -1,5 +1,6 @@
 import { cardsToTake, dealingInstructions, deckTip } from "../dealing";
 import { pictureUrl, ROLES, type RoleId } from "../roles";
+import { canKeepScreenOn } from "../screenLock";
 import type { Settings } from "../settings";
 import { create, element } from "./dom";
 
@@ -16,6 +17,7 @@ export class DealScreen {
   constructor({ onBegin, onBackToCards }: DealActions) {
     element("begin", HTMLButtonElement).onclick = onBegin;
     element("back-to-cards", HTMLButtonElement).onclick = onBackToCards;
+    element("awake", HTMLElement).hidden = canKeepScreenOn;
   }
 
   show(settings: Settings) {

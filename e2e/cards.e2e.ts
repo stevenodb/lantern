@@ -69,3 +69,23 @@ test("explains how to deal, and goes back to the same cards", async ({ game, pag
   await page.locator("#back-to-cards").click();
   await expect(game.card("Alpha Wolf")).toHaveAttribute(pressed, "true");
 });
+
+test("asks to turn off Auto-Lock before the night, only when the page cannot keep the screen on", async ({
+  game,
+  page,
+}) => {
+  const message = page.getByText("Turn off Auto-Lock");
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "wakeLock", { value: {}, configurable: true });
+  });
+  await game.open();
+  await game.deal.click();
+  await expect(page.locator("#begin")).toBeVisible();
+  await expect(message).toBeHidden();
+
+  await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, "wakeLock"));
+  await page.reload();
+  await expect(message).toBeHidden();
+  await game.deal.click();
+  await expect(message).toBeInViewport({ ratio: 1 });
+});

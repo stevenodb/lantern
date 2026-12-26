@@ -265,6 +265,7 @@ dialog .btns {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 #awake {
+  margin: 16px 0 0;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
