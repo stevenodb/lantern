@@ -67,7 +67,7 @@ describe("nightScript", () => {
 
   it.each([false, true])("has a text for every step (short calls: %s)", (shortCalls) => {
     const texts = nightScript(settingsWith(ROLE_IDS, { shortCalls })).map((step) => step.text);
-    for (const text of texts) expect(text).toMatch(/^\S.*\S$/);
+    for (const text of texts) expect(text).toMatch(/^\S.*\S$/s);
     expect(texts.join()).not.toContain("undefined");
   });
 });

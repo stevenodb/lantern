@@ -4,7 +4,7 @@ const UNIQUE_TRANSCRIPTS = {
   everyone_close: "Everyone, close your eyes.",
   everyone_wiggle: "Everyone, keep your eyes closed and reach out and move your card around slightly.",
   everyone_wake: "Everyone, wake up!",
-  everyone_timeisup_321vote: "Time is up, everyone. Three, two, one, vote!",
+  everyone_timeisup_321vote: "Time is up, everyone.\nThree, two, one, vote!",
   timer_1min: "One minute remaining.",
   timer_30sec: "Only 30 seconds left.",
   sentinel_wake: "Sentinel, wake up. You may place a shield token on any player's card except your own.",

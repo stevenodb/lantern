@@ -37,7 +37,8 @@ Lantern lit: Everyone, wake up!
     everyone_wake, then 0s, showing lamp
 Discuss: Who do you trust?
     discussion, then 300s, showing lamp
-Vote: Time is up, everyone. Three, two, one, vote!
+Vote: Time is up, everyone.
+Three, two, one, vote!
     everyone_timeisup_321vote, then 0s, showing lamp
 Reveal: Turn over the cards and see who won.
     reveal, then 0s, showing lamp"
@@ -146,7 +147,8 @@ Lantern lit: Everyone, wake up!
     everyone_wake, then 0s, showing lamp
 Discuss: Who do you trust?
     discussion, then 300s, showing lamp
-Vote: Time is up, everyone. Three, two, one, vote!
+Vote: Time is up, everyone.
+Three, two, one, vote!
     everyone_timeisup_321vote, then 0s, showing lamp
 Reveal: Turn over the cards and see who won.
     reveal, then 0s, showing lamp"
@@ -255,7 +257,8 @@ Lantern lit: Everyone, wake up!
     everyone_wake, then 0s, showing lamp
 Discuss: Who do you trust?
     discussion, then 300s, showing lamp
-Vote: Time is up, everyone. Three, two, one, vote!
+Vote: Time is up, everyone.
+Three, two, one, vote!
     everyone_timeisup_321vote, then 0s, showing lamp
 Reveal: Turn over the cards and see who won.
     reveal, then 0s, showing lamp"
@@ -342,7 +345,8 @@ Lantern lit: Everyone, wake up!
     everyone_wake, then 0s, showing lamp
 Discuss: Who do you trust?
     discussion, then 300s, showing lamp
-Vote: Time is up, everyone. Three, two, one, vote!
+Vote: Time is up, everyone.
+Three, two, one, vote!
     everyone_timeisup_321vote, then 0s, showing lamp
 Reveal: Turn over the cards and see who won.
     reveal, then 0s, showing lamp"
@@ -449,7 +453,8 @@ Lantern lit: Everyone, wake up!
     everyone_wake, then 0s, showing lamp
 Discuss: Who do you trust?
     discussion, then 300s, showing lamp
-Vote: Time is up, everyone. Three, two, one, vote!
+Vote: Time is up, everyone.
+Three, two, one, vote!
     everyone_timeisup_321vote, then 0s, showing lamp
 Reveal: Turn over the cards and see who won.
     reveal, then 0s, showing lamp"
@@ -466,7 +471,8 @@ Lantern lit: Everyone, wake up!
     everyone_wake, then 0s, showing lamp
 Discuss: Who do you trust?
     discussion, then 300s, showing lamp
-Vote: Time is up, everyone. Three, two, one, vote!
+Vote: Time is up, everyone.
+Three, two, one, vote!
     everyone_timeisup_321vote, then 0s, showing lamp
 Reveal: Turn over the cards and see who won.
     reveal, then 0s, showing lamp"
