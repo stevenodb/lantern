@@ -1,31 +1,48 @@
-// Network first, so updates arrive; the cached copy is used offline.
-const CACHE = "lantern-3";
-self.addEventListener("install", (e) => {
+// Network first, so updates arrive; the saved copy is used offline.
+const CACHE_PREFIX = "lantern-";
+const CACHE = `${CACHE_PREFIX}3`;
+const BUILT_FILES = ["./", "lantern.js", "lantern.css", "manifest.webmanifest", "icon.png"];
+
+self.addEventListener("install", (event) => {
   self.skipWaiting();
-  e.waitUntil(
-    fetch("assets/list.json")
-      .then((r) => r.json())
-      .then((files) =>
-        caches
-          .open(CACHE)
-          .then((c) =>
-            c.addAll(["./", "lantern.js", "lantern.css", "manifest.webmanifest", "icon.png", ...files]),
-          ),
-      ),
-  );
+  event.waitUntil(saveAllFiles());
 });
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((r) => {
-        if (r.ok) {
-          const c = r.clone();
-          e.waitUntil(caches.open(CACHE).then((x) => x.put(e.request, c)));
-        }
-        return r;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: true, ignoreVary: true })),
-  );
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(Promise.all([deleteOlderCaches(), self.clients.claim()]));
 });
+
+self.addEventListener("fetch", (event) => {
+  const { method, url } = event.request;
+  const isOwnFile = method === "GET" && new URL(url).origin === location.origin;
+  if (isOwnFile) event.respondWith(fetchOrUseSavedCopy(event));
+});
+
+async function saveAllFiles() {
+  const list = await fetch("assets/list.json");
+  const picturesAndSounds = await list.json();
+  const cache = await caches.open(CACHE);
+  await cache.addAll([...BUILT_FILES, ...picturesAndSounds]);
+}
+
+// Other apps on the same address have caches too, so only this game's own are deleted.
+async function deleteOlderCaches() {
+  const names = await caches.keys();
+  const older = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE);
+  await Promise.all(older.map((name) => caches.delete(name)));
+}
+
+async function fetchOrUseSavedCopy(event) {
+  try {
+    const response = await fetch(event.request);
+    if (response.ok) event.waitUntil(save(event.request, response.clone()));
+    return response;
+  } catch {
+    return caches.match(event.request, { ignoreSearch: true, ignoreVary: true });
+  }
+}
+
+async function save(request, response) {
+  const cache = await caches.open(CACHE);
+  await cache.put(request, response);
+}

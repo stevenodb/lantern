@@ -142,3 +142,14 @@ test("works offline after the first visit", async ({ game, page, context }) => {
   await game.skipTo("Seer");
   await expect.poll(() => game.heard()).toContain("seer_wake");
 });
+
+test("deletes its own older offline copies, but not those of other apps", async ({ game, page }) => {
+  const cacheNames = () => page.evaluate(() => caches.keys());
+  await page.goto("/icon.png");
+  await page.evaluate(() => Promise.all([caches.open("lantern-2"), caches.open("another-app-1")]));
+
+  await game.open({ cards: seerDeck });
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  await expect.poll(cacheNames).not.toContain("lantern-2");
+  expect(await cacheNames()).toEqual(["another-app-1", "lantern-3"]);
+});
