@@ -1,1 +1,10 @@
-{"name":"Lantern Hour","short_name":"Lantern Hour","start_url":"./","scope":"./","display":"standalone","background_color":"#14201c","theme_color":"#14201c","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Lantern Hour",
+  "short_name": "Lantern Hour",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14201c",
+  "theme_color": "#14201c",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
