@@ -1,7 +1,7 @@
 // Network first, so updates arrive; the saved copy is used offline.
 const CACHE_PREFIX = "lantern-";
 const CACHE = `${CACHE_PREFIX}3`;
-const BUILT_FILES = ["./", "lantern.js", "lantern.css", "manifest.webmanifest", "icon.png"];
+const BUILT_FILES = ["./", "lantern.js", "lantern.css", "manifest.webmanifest", "icon.png", "lantern.webp"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

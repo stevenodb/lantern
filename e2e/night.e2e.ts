@@ -139,6 +139,8 @@ test("works offline after the first visit", async ({ game, page, context }) => {
   await context.setOffline(true);
   await page.reload();
   await game.begin();
+  await expect(page.locator("#lamp")).toBeVisible();
+  await expect(page.locator("#lamp")).not.toHaveJSProperty("naturalWidth", 0);
   await game.skipTo("Seer");
   await expect.poll(() => game.heard()).toContain("seer_wake");
 });

@@ -13,7 +13,7 @@ interface PlayActions {
 export class PlayScreen {
   private readonly root = element("play", HTMLElement);
   private readonly picture = element("art", HTMLImageElement);
-  private readonly lamp = element("lamp", SVGElement);
+  private readonly lamp = element("lamp", HTMLImageElement);
   private readonly title = element("who", HTMLElement);
   private readonly line = element("line", HTMLElement);
   private readonly clock = element("clock", HTMLElement);
@@ -63,7 +63,7 @@ export class PlayScreen {
     const hasPicture = picture !== undefined && !isMissing(picture);
     if (hasPicture) loadPicture(this.picture, picture, () => this.showPictureOrLamp());
     this.picture.hidden = !hasPicture;
-    this.lamp.toggleAttribute("hidden", hasPicture);
+    this.lamp.hidden = hasPicture;
   }
 
   showClock(secondsLeft: number) {

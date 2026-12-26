@@ -15,8 +15,13 @@
   </head>
   <body>
     <main id="setup">
-      <h1>Lantern Hour</h1>
-      <p>Calls the night for your own deck of cards.</p>
+      <header>
+        <img src="/lantern.webp" alt="" />
+        <div>
+          <h1>Lantern Hour</h1>
+          <p>Calls the night for your own deck of cards.</p>
+        </div>
+      </header>
       <div class="row">
         <div>Players</div>
         <div class="step" id="players"></div>
@@ -102,6 +107,15 @@
           <div class="step" id="talk"></div>
         </div>
       </section>
+      <p class="credit">
+        Lantern by Wildan 5 on
+        <a
+          href="https://www.vecteezy.com/-/73920477-pixelated-lantern-illustration-with-ornate-detailing-and-glowing-emerald-light-source"
+          target="_blank"
+          rel="noopener"
+          >Vecteezy</a
+        >
+      </p>
       <div class="bar">
         <button class="main" id="start" aria-live="polite">Deal the cards</button>
         <button class="plain" id="explain" aria-label="What do these cards do?">i</button>
@@ -124,19 +138,7 @@
     </main>
     <main id="play" hidden>
       <div id="picture">
-        <svg
-          id="lamp"
-          class="lamp"
-          viewBox="0 0 96 120"
-          fill="none"
-          stroke="#f2a93b"
-          stroke-width="5"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M32 26a16 16 0 0 1 32 0M24 30h48l8 14H16zM22 44h52v50H22zM16 94h64v14H16z" />
-          <path d="M48 54c12 14 12 32 0 32s-12-18 0-32z" fill="#f2a93b" />
-        </svg>
+        <img id="lamp" src="/lantern.webp" alt="" />
         <img id="art" alt="" hidden />
       </div>
       <div id="narration">

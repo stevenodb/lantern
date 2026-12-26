@@ -25,6 +25,15 @@ body {
     sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
+#setup::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 144px;
+  background: url("./pixels.png") top center / 510px 144px repeat-x;
+  image-rendering: pixelated;
+}
 main {
   max-width: 560px;
   margin: auto;
@@ -32,8 +41,20 @@ main {
   padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
 }
 h1 {
-  font-size: 30px;
+  font-size: clamp(24px, 8vw, 30px);
   margin: 0;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  --halo: 0 0 5px var(--bg);
+  text-shadow: var(--halo), var(--halo), var(--halo), var(--halo), var(--halo), var(--halo);
+}
+header img {
+  height: 104px;
+  aspect-ratio: 388 / 600;
 }
 h2 {
   font-size: 20px;
@@ -181,8 +202,8 @@ input[type="checkbox"] {
 #clock:empty {
   display: none;
 }
-.lamp {
-  height: min(120px, 100%);
+#lamp {
+  height: min(200px, 100%);
 }
 #art {
   height: 100%;
@@ -416,6 +437,14 @@ dialog .btns {
   padding: 18px 16px 6px;
   border: 1px solid var(--line);
   border-radius: 16px;
+}
+.credit {
+  margin-top: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+.credit a {
+  color: inherit;
 }
 .settings h2 {
   margin-top: 0;

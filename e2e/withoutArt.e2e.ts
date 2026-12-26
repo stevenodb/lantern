@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test("shows names instead of the pictures when setting up", async ({ game, page }) => {
   await game.open({ cards: deck });
-  await expect(page.locator("#setup img")).toHaveCount(0);
+  await expect(page.locator("#setup .card img")).toHaveCount(0);
   await expect(game.card("Seer")).toBeVisible();
 
   await game.deal.click();
@@ -44,7 +44,7 @@ test("only offers the background sounds it makes itself", async ({ game, page })
 test("keeps the checkmark clear of the card's name", async ({ game, page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await game.open({ players: 10, cards: { ...deck, trouble: 1, doppel: 1, insomniac: 1, apprentice: 1 } });
-  await expect(page.locator("#setup img")).toHaveCount(0);
+  await expect(page.locator("#setup .card img")).toHaveCount(0);
   const covered = await page.locator('.card[aria-pressed="true"]').evaluateAll((cards) =>
     cards
       .filter((card) => {
