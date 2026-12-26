@@ -53,6 +53,18 @@ for (const { name, width, height } of screens) {
   });
 }
 
+for (const { name, width, height } of screens) {
+  test(`the main button stays in the same place when setting the table: ${name}`, async ({ game, page }) => {
+    await page.setViewportSize({ width, height });
+    await game.open();
+    const bottomOf = (id: string) =>
+      page.locator(id).evaluate((button) => Math.round(button.getBoundingClientRect().bottom));
+    const dealBottom = await bottomOf("#start");
+    await game.deal.click();
+    expect(await bottomOf("#begin")).toBe(dealBottom);
+  });
+}
+
 test("the setup screen is never wider than the display", async ({ game, page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await game.open();

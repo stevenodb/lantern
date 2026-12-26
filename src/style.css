@@ -156,13 +156,17 @@ input[type="checkbox"] {
   background: var(--danger);
   font-weight: 700;
 }
+#setup,
+#deal {
+  padding-bottom: 0;
+}
 .bar {
   display: flex;
   gap: 10px;
   position: sticky;
   bottom: 0;
   background: var(--bg);
-  padding: 12px 0;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
   margin-top: 20px;
 }
 #play {
