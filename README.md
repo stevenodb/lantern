@@ -25,7 +25,31 @@ Then open http://localhost:5173. To try it on a phone on the same network, use y
   ➜  press h + enter to show help
 ```
 
-`pnpm build` puts the finished site in `dist/`, ready for any web server. Without Https, browsers don't allow offline use or keeping the screen on. There's no support for Https in this repository.
+`pnpm build` puts the finished site in `dist/`, ready for any web server. Without Https, browsers don't allow offline use or keeping the screen on. For your own network, see below.
+
+## Offline on your own phone
+
+This serves the game over HTTPS on your own network, with [mkcert](https://github.com/FiloSottile/mkcert). Your computer only has to be on for the first visit and for updates.
+
+On your computer, use its own name instead of `epona.local`, here and under `allowedHosts` in `vite.config.ts`:
+
+```sh
+brew install mkcert
+mkcert -install
+mkdir -p certs
+mkcert -cert-file certs/cert.pem -key-file certs/key.pem epona.local localhost
+pnpm serve:https
+```
+
+On an iPhone:
+
+1. AirDrop `rootCA.pem` to it. `open "$(mkcert -CAROOT)"` shows you the file. Never share `rootCA-key.pem`, which is next to it: whoever has that can pose as any website to your phone.
+2. Install the profile under Settings > General > VPN & Device Management.
+3. **Turn it on under Settings > General > About > Certificate Trust Settings.** An installed profile isn't trusted yet, and without this step the page just stalls.
+4. Open `https://epona.local:4173` in Safari and add it to the Home Screen.
+5. Open it from the Home Screen while your computer is still serving, and give it a minute to save its files.
+
+The certificate lasts a little over two years. After that, run the last `mkcert` command again. To undo everything, remove the profile from the phone and run `mkcert -uninstall`.
 
 ## Checking changes
 
