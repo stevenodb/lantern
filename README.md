@@ -56,6 +56,10 @@ On an iPhone:
 
 The certificate lasts a little over two years. After that, run the last `mkcert` command again. To undo everything, remove the profile from the phone and run `mkcert -uninstall`.
 
+## A better backup voice on an iPhone
+
+If a recording fails to load, the device reads the line instead. For the best result, make sure the Daniel (enhanced) has been downloaded as the voice for UK English in the iPhone's Accessibility settings.
+
 ## Checking changes
 
 ```sh

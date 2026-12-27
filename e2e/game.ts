@@ -6,7 +6,6 @@ export { expect };
 declare global {
   interface Window {
     heard: string[];
-    phoneVoices?: SpeechSynthesisVoice[];
   }
 }
 
@@ -74,7 +73,6 @@ function asStored(settings: Settings) {
     sets: settings.visibleSets,
     lone: settings.loneWolfMayLook,
     sound: settings.backgroundSound,
-    backupVoice: settings.backupVoice,
     quick: settings.shortCalls,
     pace: settings.secondsToAct,
     gap: settings.secondsBetweenCalls,
@@ -129,7 +127,7 @@ function listenToSound() {
   Object.defineProperty(window, "speechSynthesis", {
     value: Object.assign(new EventTarget(), {
       cancel: () => {},
-      getVoices: () => window.phoneVoices ?? [],
+      getVoices: () => [],
       speak: (utterance: SpeechSynthesisUtterance) => {
         window.heard.push(`backup voice: ${utterance.text}`);
         setTimeout(() => utterance.onend?.(new Event("end") as SpeechSynthesisEvent), 100);

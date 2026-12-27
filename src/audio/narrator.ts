@@ -1,7 +1,6 @@
 import { abortable } from "../async";
-import type { Settings } from "../settings";
 import { loadSound, playSound } from "./engine";
-import { findVoice, phoneSpeech } from "./phoneVoices";
+import { findBackupVoice, phoneSpeech, startLoadingVoices } from "./phoneVoices";
 
 const longestExpectedSpeech = (text: string) => 4000 + text.length * 110;
 const longestExpectedPlayback = (buffer: AudioBuffer) => buffer.duration * 1000 + 1500;
@@ -9,7 +8,9 @@ const longestExpectedPlayback = (buffer: AudioBuffer) => buffer.duration * 1000 
 export class Narrator {
   private utteranceKeptFromGarbageCollection?: SpeechSynthesisUtterance;
 
-  constructor(private readonly settings: Pick<Settings, "backupVoice">) {}
+  constructor() {
+    startLoadingVoices();
+  }
 
   async say(text: string, recordings: string[], signal: AbortSignal) {
     try {
@@ -25,7 +26,7 @@ export class Narrator {
     phoneSpeech()?.cancel();
   }
 
-  sayWithBackupVoice(text: string, signal: AbortSignal): Promise<void> {
+  private sayWithBackupVoice(text: string, signal: AbortSignal): Promise<void> {
     return abortable(signal, (finish) => {
       const finishAnyway = setTimeout(finish, longestExpectedSpeech(text));
       try {
@@ -42,9 +43,9 @@ export class Narrator {
 
   private speak(text: string, onEnd: () => void) {
     const utterance = new SpeechSynthesisUtterance(text);
-    const voice = findVoice(this.settings.backupVoice);
+    const voice = findBackupVoice();
     if (voice) utterance.voice = voice;
-    utterance.lang = voice?.lang ?? "en-US";
+    utterance.lang = voice?.lang ?? "en-GB";
     utterance.rate = 0.92;
     utterance.onend = onEnd;
     this.utteranceKeptFromGarbageCollection = utterance;

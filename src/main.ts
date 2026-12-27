@@ -16,7 +16,7 @@ const SOUND_PREVIEW_MS = 4000;
 const TEST_LINE = "I know who the werewolves are.";
 
 const settings = loadSettings();
-const narrator = new Narrator(settings);
+const narrator = new Narrator();
 const background = new Background(settings);
 
 const playScreen = new PlayScreen({
@@ -30,7 +30,6 @@ const setupScreen = new SetupScreen(settings, {
   onTap: playTapSound,
   onSoundChanged: previewBackgroundSound,
   onDeal: showDealScreen,
-  onVoiceChanged: previewBackupVoice,
   onTestSound: testSound,
 });
 
@@ -113,12 +112,6 @@ function testSound() {
   unlockAudioDuringTap();
   soundTest = new AbortController();
   narrator.say(TEST_LINE, [recordingUrl("random_7")], soundTest.signal).catch(ignoreFailure);
-}
-
-function previewBackupVoice() {
-  stopSoundTest();
-  soundTest = new AbortController();
-  narrator.sayWithBackupVoice(TEST_LINE, soundTest.signal).catch(ignoreFailure);
 }
 
 function stopSoundTest() {

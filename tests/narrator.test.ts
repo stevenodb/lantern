@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loadSound, playSound } from "../src/audio/engine";
 import { Narrator } from "../src/audio/narrator";
-import { AUTOMATIC_VOICE, availableVoices, labelOf } from "../src/audio/phoneVoices";
 
 vi.mock("../src/audio/engine", () => ({ loadSound: vi.fn(), playSound: vi.fn() }));
 
@@ -68,55 +67,46 @@ afterEach(() => {
 const neverAborted = () => new AbortController().signal;
 
 it("plays the recordings one after another, without the backup voice", async () => {
-  await new Narrator({ backupVoice: AUTOMATIC_VOICE }).say(LINE, ["first.mp3", "second.mp3"], neverAborted());
+  await new Narrator().say(LINE, ["first.mp3", "second.mp3"], neverAborted());
   expect(heard).toEqual(["first.mp3", "second.mp3"]);
 });
 
 it("reads the line with the backup voice when a recording cannot be loaded", async () => {
   vi.mocked(loadSound).mockRejectedValue(new Error("offline"));
-  await new Narrator({ backupVoice: AUTOMATIC_VOICE }).say(LINE, ["first.mp3"], neverAborted());
+  await new Narrator().say(LINE, ["first.mp3"], neverAborted());
   expect(heard).toEqual([`backup voice: ${LINE}`]);
 });
 
 it("stays silent when stopped halfway", async () => {
   const playback = new AbortController();
-  const saying = new Narrator({ backupVoice: AUTOMATIC_VOICE }).say(
-    LINE,
-    ["first.mp3", "second.mp3"],
-    playback.signal,
-  );
+  const saying = new Narrator().say(LINE, ["first.mp3", "second.mp3"], playback.signal);
   playback.abort();
   await expect(saying).rejects.toThrow();
   expect(heard).toEqual([]);
 });
 
-it.each([
-  ["the chosen voice", SAMANTHA.voiceURI, [DANIEL, SAMANTHA], SAMANTHA],
-  ["the enhanced Daniel by default", AUTOMATIC_VOICE, [DANIEL, SAMANTHA, ENHANCED_DANIEL], ENHANCED_DANIEL],
-  [
-    "an enhanced Daniel only recognisable by its URI",
-    AUTOMATIC_VOICE,
-    [DANIEL, ENHANCED_BY_URI],
-    ENHANCED_BY_URI,
-  ],
-  ["the normal Daniel when chosen", DANIEL.voiceURI, [DANIEL, ENHANCED_DANIEL], DANIEL],
-  ["the normal Daniel when there is no enhanced one", AUTOMATIC_VOICE, [SAMANTHA, DANIEL], DANIEL],
-  ["Daniel when the chosen voice is gone", "uri:gone", [SAMANTHA, DANIEL], DANIEL],
-  ["the English Daniel", AUTOMATIC_VOICE, [voice("Daniel", "fr-FR"), DANIEL], DANIEL],
-  ["a British voice when there is no Daniel", AUTOMATIC_VOICE, [SAMANTHA, ANDROID_BRITISH], ANDROID_BRITISH],
-  ["the phone's default when there is no British voice", AUTOMATIC_VOICE, [SAMANTHA], undefined],
-  ["the phone's default when chosen", "", [SAMANTHA, DANIEL], undefined],
-  ["no voice that needs a connection", AUTOMATIC_VOICE, [voice("Daniel", "en-GB", false)], undefined],
-])("uses %s", async (_, backupVoice, installed, expected) => {
-  voices = installed;
-  await new Narrator({ backupVoice }).sayWithBackupVoice(LINE, neverAborted());
-  expect(spokenWith?.voice).toBe(expected);
-  expect(spokenWith?.lang).toBe(expected?.lang ?? "en-US");
-});
+const readWithBackupVoice = () => {
+  vi.mocked(loadSound).mockRejectedValue(new Error("offline"));
+  return new Narrator().say(LINE, ["first.mp3"], neverAborted());
+};
 
-it("lists a voice once when the browser repeats it, but keeps its enhanced version", () => {
-  const otherSamantha = { ...SAMANTHA, voiceURI: `${SAMANTHA.voiceURI}:other` } as SpeechSynthesisVoice;
-  voices = [otherSamantha, DANIEL, SAMANTHA, ENHANCED_BY_URI, DANIEL, SAMANTHA];
-  expect(availableVoices().map(labelOf)).toEqual(["Daniel (Enhanced)", "Daniel", "Samantha"]);
-  expect(availableVoices()).toContain(SAMANTHA);
+const CHROME = "Google Inc.";
+const SAFARI = "Apple Computer, Inc.";
+
+it.each([
+  ["the enhanced Daniel", CHROME, [DANIEL, SAMANTHA, ENHANCED_DANIEL], ENHANCED_DANIEL],
+  ["an enhanced Daniel only recognisable by its URI", CHROME, [DANIEL, ENHANCED_BY_URI], ENHANCED_BY_URI],
+  ["the normal Daniel when there is no enhanced one", CHROME, [SAMANTHA, DANIEL], DANIEL],
+  ["the English Daniel", CHROME, [voice("Daniel", "fr-FR"), DANIEL], DANIEL],
+  ["a British voice when there is no Daniel", CHROME, [SAMANTHA, ANDROID_BRITISH], ANDROID_BRITISH],
+  ["the device's British voice when none is listed", CHROME, [SAMANTHA], undefined],
+  ["no voice that needs a connection", CHROME, [voice("Daniel", "en-GB", false)], undefined],
+  ["the device's British voice in Safari, which hides the enhanced ones", SAFARI, [DANIEL], undefined],
+  ["the enhanced Daniel in Safari if it is listed", SAFARI, [DANIEL, ENHANCED_DANIEL], ENHANCED_DANIEL],
+])("uses %s", async (_, vendor, installed, expected) => {
+  vi.stubGlobal("navigator", { vendor });
+  voices = installed;
+  await readWithBackupVoice();
+  expect(spokenWith?.voice).toBe(expected);
+  expect(spokenWith?.lang).toBe(expected?.lang ?? "en-GB");
 });

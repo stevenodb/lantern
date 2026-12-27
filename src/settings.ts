@@ -1,4 +1,3 @@
-import { AUTOMATIC_VOICE } from "./audio/phoneVoices";
 import { type CardSet, ROLE_IDS, type RoleId } from "./roles";
 import { isRecord, readIfAllowed, writeIfAllowed } from "./storage";
 
@@ -13,7 +12,6 @@ export interface Settings {
   visibleSets: Record<CardSet, boolean>;
   loneWolfMayLook: boolean;
   backgroundSound: string;
-  backupVoice: string;
   shortCalls: boolean;
   secondsToAct: number;
   secondsBetweenCalls: number;
@@ -31,7 +29,6 @@ export const defaultSettings = (): Settings => ({
   visibleSets: { "one-night": true, daybreak: true },
   loneWolfMayLook: true,
   backgroundSound: "fire",
-  backupVoice: AUTOMATIC_VOICE,
   shortCalls: false,
   secondsToAct: 8,
   secondsBetweenCalls: 2,
@@ -62,7 +59,6 @@ export function saveSettings(settings: Settings) {
     sets: settings.visibleSets,
     lone: settings.loneWolfMayLook,
     sound: settings.backgroundSound,
-    backupVoice: settings.backupVoice,
     quick: settings.shortCalls,
     pace: settings.secondsToAct,
     gap: settings.secondsBetweenCalls,
@@ -79,7 +75,6 @@ function restore(stored: Record<string, unknown>, fallback: Settings): Settings 
       : fallback.visibleSets,
     loneWolfMayLook: booleanOr(stored.lone, fallback.loneWolfMayLook),
     backgroundSound: stringOr(stored.sound, fallback.backgroundSound),
-    backupVoice: stringOr(stored.backupVoice, fallback.backupVoice),
     shortCalls: booleanOr(stored.quick, fallback.shortCalls),
     secondsToAct: numberOr(stored.pace, fallback.secondsToAct),
     secondsBetweenCalls: numberOr(stored.gap, fallback.secondsBetweenCalls),
