@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loadSound, playSound } from "../src/audio/engine";
 import { Narrator } from "../src/audio/narrator";
-import { PREFERRED_VOICE } from "../src/audio/phoneVoices";
+import { AUTOMATIC_VOICE } from "../src/audio/phoneVoices";
 
 vi.mock("../src/audio/engine", () => ({ loadSound: vi.fn(), playSound: vi.fn() }));
 
@@ -16,6 +16,7 @@ const ENHANCED_BY_URI = {
   ...DANIEL,
   voiceURI: "com.apple.voice.enhanced.en-GB.Daniel",
 } as SpeechSynthesisVoice;
+const ANDROID_BRITISH = voice("English United Kingdom", "en_GB");
 const SAMANTHA = voice("Samantha", "en-US");
 
 interface SpokenLine {
@@ -67,19 +68,19 @@ afterEach(() => {
 const neverAborted = () => new AbortController().signal;
 
 it("plays the recordings one after another, without the backup voice", async () => {
-  await new Narrator({ backupVoice: PREFERRED_VOICE }).say(LINE, ["first.mp3", "second.mp3"], neverAborted());
+  await new Narrator({ backupVoice: AUTOMATIC_VOICE }).say(LINE, ["first.mp3", "second.mp3"], neverAborted());
   expect(heard).toEqual(["first.mp3", "second.mp3"]);
 });
 
 it("reads the line with the backup voice when a recording cannot be loaded", async () => {
   vi.mocked(loadSound).mockRejectedValue(new Error("offline"));
-  await new Narrator({ backupVoice: PREFERRED_VOICE }).say(LINE, ["first.mp3"], neverAborted());
+  await new Narrator({ backupVoice: AUTOMATIC_VOICE }).say(LINE, ["first.mp3"], neverAborted());
   expect(heard).toEqual([`backup voice: ${LINE}`]);
 });
 
 it("stays silent when stopped halfway", async () => {
   const playback = new AbortController();
-  const saying = new Narrator({ backupVoice: PREFERRED_VOICE }).say(
+  const saying = new Narrator({ backupVoice: AUTOMATIC_VOICE }).say(
     LINE,
     ["first.mp3", "second.mp3"],
     playback.signal,
@@ -91,20 +92,21 @@ it("stays silent when stopped halfway", async () => {
 
 it.each([
   ["the chosen voice", SAMANTHA.voiceURI, [DANIEL, SAMANTHA], SAMANTHA],
-  ["the enhanced Daniel by default", PREFERRED_VOICE, [DANIEL, SAMANTHA, ENHANCED_DANIEL], ENHANCED_DANIEL],
+  ["the enhanced Daniel by default", AUTOMATIC_VOICE, [DANIEL, SAMANTHA, ENHANCED_DANIEL], ENHANCED_DANIEL],
   [
     "an enhanced Daniel only recognisable by its URI",
-    PREFERRED_VOICE,
+    AUTOMATIC_VOICE,
     [DANIEL, ENHANCED_BY_URI],
     ENHANCED_BY_URI,
   ],
   ["the normal Daniel when chosen", DANIEL.voiceURI, [DANIEL, ENHANCED_DANIEL], DANIEL],
-  ["the normal Daniel when there is no enhanced one", PREFERRED_VOICE, [SAMANTHA, DANIEL], DANIEL],
+  ["the normal Daniel when there is no enhanced one", AUTOMATIC_VOICE, [SAMANTHA, DANIEL], DANIEL],
   ["Daniel when the chosen voice is gone", "uri:gone", [SAMANTHA, DANIEL], DANIEL],
-  ["the English Daniel", PREFERRED_VOICE, [voice("Daniel", "fr-FR"), DANIEL], DANIEL],
-  ["the phone's default when there is no Daniel", PREFERRED_VOICE, [SAMANTHA], undefined],
+  ["the English Daniel", AUTOMATIC_VOICE, [voice("Daniel", "fr-FR"), DANIEL], DANIEL],
+  ["a British voice when there is no Daniel", AUTOMATIC_VOICE, [SAMANTHA, ANDROID_BRITISH], ANDROID_BRITISH],
+  ["the phone's default when there is no British voice", AUTOMATIC_VOICE, [SAMANTHA], undefined],
   ["the phone's default when chosen", "", [SAMANTHA, DANIEL], undefined],
-  ["no voice that needs a connection", PREFERRED_VOICE, [voice("Daniel", "en-GB", false)], undefined],
+  ["no voice that needs a connection", AUTOMATIC_VOICE, [voice("Daniel", "en-GB", false)], undefined],
 ])("uses %s", async (_, backupVoice, installed, expected) => {
   voices = installed;
   await new Narrator({ backupVoice }).sayWithBackupVoice(LINE, neverAborted());

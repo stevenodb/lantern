@@ -1,5 +1,7 @@
 export const PHONE_DEFAULT_VOICE = "";
-export const PREFERRED_VOICE = "Daniel (Enhanced)";
+export const AUTOMATIC_VOICE = "auto";
+
+const PREFERRED_NAME = "Daniel";
 
 export const phoneSpeech = (): SpeechSynthesis | undefined => globalThis.speechSynthesis;
 
@@ -14,22 +16,28 @@ export const availableVoices = (): SpeechSynthesisVoice[] =>
 export function findVoice(chosen: string): SpeechSynthesisVoice | undefined {
   if (chosen === PHONE_DEFAULT_VOICE) return undefined;
   const voices = availableVoices();
-  return (
-    voices.find((voice) => voice.voiceURI === chosen) ??
-    voices.find((voice) => isDaniel(voice) && isEnhanced(voice)) ??
-    voices.find(isDaniel)
-  );
+  if (chosen === AUTOMATIC_VOICE) return automaticVoice(voices);
+  return voices.find((voice) => voice.voiceURI === chosen) ?? automaticVoice(voices);
 }
 
-const isDaniel = ({ name }: SpeechSynthesisVoice) => name.split(" ")[0] === "Daniel";
+const automaticVoice = (voices: SpeechSynthesisVoice[]) =>
+  voices.find((voice) => isPreferred(voice) && isEnhanced(voice)) ??
+  voices.find(isPreferred) ??
+  voices.find((voice) => regionOf(voice) === "GB");
+
+// some browsers add the quality or the language, as in "Daniel (Enhanced)"
+const isPreferred = ({ name }: SpeechSynthesisVoice) =>
+  name === PREFERRED_NAME || name.startsWith(`${PREFERRED_NAME} (`);
 
 // Apple mentions the quality in the name, the URI or both, depending on the browser
 const isEnhanced = ({ name, voiceURI }: SpeechSynthesisVoice) => /enhanced/i.test(`${name} ${voiceURI}`);
 
-export function accentOf({ lang }: SpeechSynthesisVoice): string {
-  const region = ENGLISH.exec(lang)?.[1];
+const regionOf = ({ lang }: SpeechSynthesisVoice) => ENGLISH.exec(lang)?.[1]?.toUpperCase();
+
+export function accentOf(voice: SpeechSynthesisVoice): string {
+  const region = regionOf(voice);
   const languageNames = new Intl.DisplayNames("en", { type: "language" });
-  return languageNames.of(region ? `en-${region.toUpperCase()}` : "en") ?? lang;
+  return languageNames.of(region ? `en-${region}` : "en") ?? voice.lang;
 }
 
 /** Browsers may load their voices only after the page has opened. */

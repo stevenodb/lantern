@@ -1,4 +1,4 @@
-import { PREFERRED_VOICE } from "./audio/phoneVoices";
+import { AUTOMATIC_VOICE } from "./audio/phoneVoices";
 import { type CardSet, ROLE_IDS, type RoleId } from "./roles";
 import { isRecord, readIfAllowed, writeIfAllowed } from "./storage";
 
@@ -31,7 +31,7 @@ export const defaultSettings = (): Settings => ({
   visibleSets: { "one-night": true, daybreak: true },
   loneWolfMayLook: true,
   backgroundSound: "fire",
-  backupVoice: PREFERRED_VOICE,
+  backupVoice: AUTOMATIC_VOICE,
   shortCalls: false,
   secondsToAct: 8,
   secondsBetweenCalls: 2,

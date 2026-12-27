@@ -63,7 +63,7 @@ it("loads settings from the first version, which had text for some numbers and n
     visibleSets: { "one-night": true, daybreak: true },
     loneWolfMayLook: false,
     backgroundSound: "rec:wolves",
-    backupVoice: "Daniel (Enhanced)",
+    backupVoice: "auto",
     shortCalls: true,
     secondsToAct: 12,
     secondsBetweenCalls: 2,
