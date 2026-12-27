@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loadSound, playSound } from "../src/audio/engine";
 import { Narrator } from "../src/audio/narrator";
-import { AUTOMATIC_VOICE } from "../src/audio/phoneVoices";
+import { AUTOMATIC_VOICE, availableVoices, labelOf } from "../src/audio/phoneVoices";
 
 vi.mock("../src/audio/engine", () => ({ loadSound: vi.fn(), playSound: vi.fn() }));
 
@@ -112,4 +112,11 @@ it.each([
   await new Narrator({ backupVoice }).sayWithBackupVoice(LINE, neverAborted());
   expect(spokenWith?.voice).toBe(expected);
   expect(spokenWith?.lang).toBe(expected?.lang ?? "en-US");
+});
+
+it("lists a voice once when the browser repeats it, but keeps its enhanced version", () => {
+  const otherSamantha = { ...SAMANTHA, voiceURI: `${SAMANTHA.voiceURI}:other` } as SpeechSynthesisVoice;
+  voices = [otherSamantha, DANIEL, SAMANTHA, ENHANCED_BY_URI, DANIEL, SAMANTHA];
+  expect(availableVoices().map(labelOf)).toEqual(["Daniel (Enhanced)", "Daniel", "Samantha"]);
+  expect(availableVoices()).toContain(SAMANTHA);
 });

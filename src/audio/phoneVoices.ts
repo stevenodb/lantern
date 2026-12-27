@@ -11,7 +11,18 @@ const ENGLISH = /^en(?:[-_]([a-z]{2}))?(?![a-z])/i;
 export const availableVoices = (): SpeechSynthesisVoice[] =>
   (phoneSpeech()?.getVoices() ?? [])
     .filter((voice) => voice.localService && ENGLISH.test(voice.lang))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.name.localeCompare(b.name) || a.voiceURI.localeCompare(b.voiceURI))
+    .filter(isFirstOfItsKind);
+
+// Safari can list the same voice several times
+const isFirstOfItsKind = (voice: SpeechSynthesisVoice, index: number, voices: SpeechSynthesisVoice[]) =>
+  index === voices.findIndex((other) => other.lang === voice.lang && labelOf(other) === labelOf(voice));
+
+export function labelOf({ name, voiceURI }: SpeechSynthesisVoice): string {
+  const quality = /\.(enhanced|premium)\./i.exec(voiceURI)?.[1]?.toLowerCase();
+  if (!quality || name.toLowerCase().includes(quality)) return name;
+  return `${name} (${quality[0]!.toUpperCase()}${quality.slice(1)})`;
+}
 
 export function findVoice(chosen: string): SpeechSynthesisVoice | undefined {
   if (chosen === PHONE_DEFAULT_VOICE) return undefined;

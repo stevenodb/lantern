@@ -58,6 +58,26 @@ test("lets people hear the voice they choose, and remembers it", async ({ game, 
   await expect(select).toHaveValue("uri:Samantha");
 });
 
+test("leaves the list alone when Safari repeats or briefly loses its voices", async ({ game, page }) => {
+  await game.open();
+  const select = page.getByLabel("Backup voice");
+  await expect(select).toHaveValue("uri:Daniel (Enhanced)");
+  await select.selectOption("Samantha");
+  const rebuilds = await select.evaluate((element) => {
+    const observer = new MutationObserver(() => {});
+    observer.observe(element, { childList: true });
+    const voices = window.phoneVoices ?? [];
+    for (const reported of [[], voices, [...voices, ...voices]]) {
+      window.phoneVoices = reported;
+      speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+    }
+    return observer.takeRecords().length;
+  });
+  expect(rebuilds).toBe(0);
+  await expect(select).toHaveValue("uri:Samantha");
+  await expect(select.locator("option")).toHaveCount(6);
+});
+
 test("fits a long voice name on a narrow screen", async ({ game, page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await game.open();
