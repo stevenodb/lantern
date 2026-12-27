@@ -6,6 +6,11 @@ A web app that narrates the night for One Night and Daybreak games played with y
 - Pause, go back or skip at any time. A game survives a page refresh.
 - After the first visit it also works offline.
 
+<p align="center">
+  <img src="./img/phone-new-game.png" width="25%" align="middle" alt="Setting up a new game on a phone" />
+  <img src="./img/browser-game.png" width="70%" align="middle" alt="The start of the night in a browser on a laptop" />
+</p>
+
 ## Running it
 
 You need Node.js 24 and pnpm. I prefer [mise](https://mise.jdx.dev) to manage these dependencies for me: `mise install`.
