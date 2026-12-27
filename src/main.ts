@@ -13,9 +13,10 @@ import { PlayScreen } from "./ui/playScreen";
 import { SetupScreen } from "./ui/setupScreen";
 
 const SOUND_PREVIEW_MS = 4000;
+const TEST_LINE = "I know who the werewolves are.";
 
 const settings = loadSettings();
-const narrator = new Narrator();
+const narrator = new Narrator(settings);
 const background = new Background(settings);
 
 const playScreen = new PlayScreen({
@@ -29,6 +30,7 @@ const setupScreen = new SetupScreen(settings, {
   onTap: playTapSound,
   onSoundChanged: previewBackgroundSound,
   onDeal: showDealScreen,
+  onVoiceChanged: previewBackupVoice,
   onTestSound: testSound,
 });
 
@@ -110,9 +112,13 @@ function testSound() {
   stopSoundTest();
   unlockAudioDuringTap();
   soundTest = new AbortController();
-  narrator
-    .say("I know who the werewolves are.", [recordingUrl("random_7")], soundTest.signal)
-    .catch(ignoreFailure);
+  narrator.say(TEST_LINE, [recordingUrl("random_7")], soundTest.signal).catch(ignoreFailure);
+}
+
+function previewBackupVoice() {
+  stopSoundTest();
+  soundTest = new AbortController();
+  narrator.sayWithBackupVoice(TEST_LINE, soundTest.signal).catch(ignoreFailure);
 }
 
 function stopSoundTest() {

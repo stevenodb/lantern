@@ -12,10 +12,12 @@ import { showCardGuide } from "./cardGuide";
 import { CardSetPanel } from "./cardSetPanel";
 import { element } from "./dom";
 import { Stepper } from "./stepper";
+import { bindVoiceSelect } from "./voiceSelect";
 
 interface SetupActions {
   onTap: () => void;
   onSoundChanged: () => void;
+  onVoiceChanged: () => void;
   onDeal: () => void;
   onTestSound: () => void;
 }
@@ -40,6 +42,10 @@ export class SetupScreen {
     this.bindCheckbox("lone", "loneWolfMayLook");
     this.bindCheckbox("quick", "shortCalls");
     this.bindSoundSelect();
+    bindVoiceSelect(element("backup-voice", HTMLSelectElement), settings, () => {
+      this.settingsChanged();
+      actions.onVoiceChanged();
+    });
 
     this.cardSets = CARD_SETS.map(
       (set) => new CardSetPanel(set, settings, () => this.settingsChangedByTap()),

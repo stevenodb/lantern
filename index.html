@@ -59,11 +59,10 @@
       <section class="settings" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
         <label class="row"
-          ><div>A lone werewolf may look at one middle card</div>
-          <input type="checkbox" id="lone"
+          ><span>A lone werewolf may look at one middle card</span> <input type="checkbox" id="lone"
         /></label>
         <label class="row"
-          ><div>Background sound<small>Hides card noises</small></div>
+          ><span>Background sound<small>Hides card noises</small></span>
           <select id="sound">
             <option value="wind">Wind</option>
             <option value="fire">Fireplace</option>
@@ -86,12 +85,20 @@
             <option value="">Off</option>
           </select></label
         >
-        <div class="row">
-          <div>Narrator<small>Check that everyone can hear the voice</small></div>
-          <button class="plain small" id="test" aria-label="Test the narrator">Test</button>
+        <div class="row-group" role="group" aria-labelledby="narrator-title">
+          <div class="row">
+            <div>
+              <span id="narrator-title">Narrator</span><small>Check that everyone can hear the voice</small>
+            </div>
+            <button class="plain small" id="test" aria-label="Test the narrator">Test</button>
+          </div>
+          <label class="row"
+            ><span>Backup voice<small>If a recording fails</small></span>
+            <select id="backup-voice"></select
+          ></label>
         </div>
         <label class="row"
-          ><div>Short calls<small>Names only, for players who know their roles</small></div>
+          ><span>Short calls<small>Names only, for players who know their roles</small></span>
           <input type="checkbox" id="quick"
         /></label>
         <div class="row">
