@@ -7,7 +7,7 @@ A web app that narrates the night for One Night and Daybreak games played with y
 - After the first visit it also works offline.
 
 <p align="center">
-  <img src="./img/phone-new-game.png" width="25%" align="middle" alt="Setting up a new game on a phone" />
+  <img src="./img/phone-new-game.png" width="24%" align="middle" alt="Setting up a new game on a phone" />
   <img src="./img/browser-game.png" width="70%" align="middle" alt="The start of the night in a browser on a laptop" />
 </p>
 
