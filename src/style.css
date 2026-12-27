@@ -453,21 +453,25 @@ dialog .btns {
 .sets-title small {
   color: var(--dim);
 }
-.settings {
-  margin-top: 36px;
+.settings,
+.credits {
   padding: 18px 16px 6px;
   border: 1px solid var(--line);
   border-radius: 16px;
 }
-.credit {
-  margin-top: 16px;
-  font-size: 14px;
-  text-align: center;
+.settings {
+  margin-top: 36px;
 }
-.credit a {
-  color: inherit;
+.credits {
+  margin-top: 20px;
+  padding-bottom: 12px;
+  font-size: 15px;
 }
-.settings h2 {
+.credits a {
+  color: var(--ink);
+}
+.settings h2,
+.credits h2 {
   margin-top: 0;
 }
 .settings .row:last-child {
