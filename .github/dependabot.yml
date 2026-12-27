@@ -9,3 +9,17 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+    ignore:
+      # follows the Node.js version in mise.toml
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
