@@ -1,6 +1,13 @@
 import { ignoreFailure } from "./async";
 import { Background } from "./audio/background";
-import { loadSound, playSound, resumeAudioIfStarted, unlockAudioDuringTap } from "./audio/engine";
+import {
+  loadSound,
+  playSound,
+  releaseAudioWhileAway,
+  repairAudioDuringTap,
+  resumeAudioIfStarted,
+  unlockAudioDuringTap,
+} from "./audio/engine";
 import { Narrator } from "./audio/narrator";
 import { GamePlayer, WARNINGS_BY_SECONDS_LEFT } from "./gamePlayer";
 import { recordingUrl } from "./narration";
@@ -119,8 +126,9 @@ function stopSoundTest() {
   narrator.silenceBackupVoice();
 }
 
-function resumeAfterReturningToGame() {
-  if (document.hidden || !playScreen.isVisible) return;
+function adaptToLeavingOrReturning() {
+  if (document.hidden) return releaseAudioWhileAway();
+  if (!playScreen.isVisible) return;
   keepScreenOn();
   resumeAudioIfStarted();
 }
@@ -138,5 +146,6 @@ const savedGame = loadSavedGame();
 if (savedGame) restoreGame(savedGame);
 
 adaptToMissingAssets().catch(ignoreFailure);
-document.addEventListener("visibilitychange", resumeAfterReturningToGame);
+document.addEventListener("visibilitychange", adaptToLeavingOrReturning);
+document.addEventListener("click", repairAudioDuringTap, { capture: true });
 if (import.meta.env.PROD) enableOfflineUse();

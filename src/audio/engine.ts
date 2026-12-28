@@ -8,7 +8,11 @@ declare global {
 
 const LOAD_TIMEOUT_MS = 8000;
 
+const STUCK_AFTER_MS = 500;
+
 let context: AudioContext | undefined;
+let isReleased = false;
+let lastTap: { audioTime: number; at: number } | undefined;
 const sounds = new Map<string, Promise<AudioBuffer>>();
 
 export function audioContext(): AudioContext {
@@ -16,17 +20,45 @@ export function audioContext(): AudioContext {
     playEvenWithRingSwitchOff();
     context = new AudioContext();
   }
-  if (context.state !== "running") context.resume().catch(ignoreFailure);
+  if (context.state !== "running" && !isReleased) context.resume().catch(ignoreFailure);
   return context;
 }
 
 /** Browsers only allow sound after a tap, so this has to be called directly from a click handler. */
 export function unlockAudioDuringTap() {
-  audioContext();
+  isReleased = false;
+  if (isStuck()) discardContext();
+  const { currentTime } = audioContext();
+  if (lastTap?.audioTime !== currentTime) lastTap = { audioTime: currentTime, at: performance.now() };
+}
+
+export function repairAudioDuringTap() {
+  if (context) unlockAudioDuringTap();
 }
 
 export function resumeAudioIfStarted() {
+  isReleased = false;
   if (context) audioContext();
+}
+
+/** An iPhone can keep showing the game as playing after it is closed, and then stay silent the next time. */
+export function releaseAudioWhileAway() {
+  if (!navigator.audioSession) return;
+  isReleased = true;
+  lastTap = undefined;
+  context?.suspend().catch(ignoreFailure);
+}
+
+// Safari can claim that sound is running while its clock stands still. Only a new context helps then.
+const isStuck = () =>
+  context !== undefined &&
+  lastTap?.audioTime === context.currentTime &&
+  performance.now() - lastTap.at > STUCK_AFTER_MS;
+
+function discardContext() {
+  context?.close().catch(ignoreFailure);
+  context = undefined;
+  lastTap = undefined;
 }
 
 export function loadSound(url: string): Promise<AudioBuffer> {

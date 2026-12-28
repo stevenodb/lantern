@@ -5,6 +5,7 @@ import { generateNoise } from "./noise";
 
 const VOLUME = 0.3;
 const BLEND_SECONDS = 0.25;
+const FADE_OUT_SECONDS = 2;
 
 interface Loop {
   samples: Float32Array<ArrayBuffer>;
@@ -15,31 +16,43 @@ export class Background {
   private volume?: GainNode;
   private source?: AudioBufferSourceNode;
   private playing?: string;
+  private isWanted = false;
 
   constructor(private readonly settings: Settings) {}
 
   fadeIn() {
     if (this.settings.backgroundSound === NO_BACKGROUND_SOUND) return;
+    this.isWanted = true;
     this.fadeInChosenSound().catch(ignoreFailure);
   }
 
   fadeOut() {
-    if (this.volume) fadeTo(this.volume, 0, 0.3);
+    this.isWanted = false;
+    this.playing = undefined;
+    if (!this.volume) return;
+    fadeTo(this.volume, 0, 0.3);
+    this.source?.stop(this.volume.context.currentTime + FADE_OUT_SECONDS);
   }
 
   private async fadeInChosenSound() {
     const chosen = this.settings.backgroundSound;
+    this.startOverInNewContext();
     this.volume ??= createSilentGain(audioContext());
     fadeTo(this.volume, VOLUME, 0.6);
     if (this.playing === chosen) return;
 
     const loop = await loadLoop(chosen);
     const isOutdated = this.settings.backgroundSound !== chosen || this.playing === chosen;
-    if (isOutdated) return;
+    if (isOutdated || !this.isWanted) return;
 
     this.source?.stop();
     this.source = playLoop(loop, this.volume);
     this.playing = chosen;
+  }
+
+  private startOverInNewContext() {
+    if (!this.volume || this.volume.context === audioContext()) return;
+    this.volume = this.source = this.playing = undefined;
   }
 }
 
