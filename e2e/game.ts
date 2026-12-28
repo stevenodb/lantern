@@ -75,6 +75,7 @@ function asStored(settings: Settings) {
     sound: settings.backgroundSound,
     quick: settings.shortCalls,
     pace: settings.secondsToAct,
+    complex: settings.extraTimeForComplexRoles,
     gap: settings.secondsBetweenCalls,
     talk: settings.discussionMinutes,
   });

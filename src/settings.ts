@@ -14,6 +14,7 @@ export interface Settings {
   backgroundSound: string;
   shortCalls: boolean;
   secondsToAct: number;
+  extraTimeForComplexRoles: boolean;
   secondsBetweenCalls: number;
   discussionMinutes: number;
 }
@@ -31,6 +32,7 @@ export const defaultSettings = (): Settings => ({
   backgroundSound: "fire",
   shortCalls: false,
   secondsToAct: 8,
+  extraTimeForComplexRoles: true,
   secondsBetweenCalls: 2,
   discussionMinutes: 5,
 });
@@ -61,6 +63,7 @@ export function saveSettings(settings: Settings) {
     sound: settings.backgroundSound,
     quick: settings.shortCalls,
     pace: settings.secondsToAct,
+    complex: settings.extraTimeForComplexRoles,
     gap: settings.secondsBetweenCalls,
     talk: settings.discussionMinutes,
   });
@@ -77,6 +80,7 @@ function restore(stored: Record<string, unknown>, fallback: Settings): Settings 
     backgroundSound: stringOr(stored.sound, fallback.backgroundSound),
     shortCalls: booleanOr(stored.quick, fallback.shortCalls),
     secondsToAct: numberOr(stored.pace, fallback.secondsToAct),
+    extraTimeForComplexRoles: booleanOr(stored.complex, fallback.extraTimeForComplexRoles),
     secondsBetweenCalls: numberOr(stored.gap, fallback.secondsBetweenCalls),
     discussionMinutes: numberOr(stored.talk, fallback.discussionMinutes),
   };

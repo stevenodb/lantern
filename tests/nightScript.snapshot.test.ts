@@ -12,6 +12,7 @@ const nights: [name: string, roles: RoleId[], changes: Partial<Settings>][] = [
   ["no Doppelgänger or Dream Wolf, short calls", everyRoleExcept("doppel", "dream"), { shortCalls: true }],
   ["no Dream Wolf, lone wolf may not look", everyRoleExcept("dream"), { loneWolfMayLook: false }],
   ["Doppelgänger with nothing to do at once", ["doppel", "minion", "wolf", "insomniac"], {}],
+  ["every role, no extra time", everyRole, { extraTimeForComplexRoles: false }],
   ["no night roles", ["villager", "hunter", "tanner"], {}],
 ];
 

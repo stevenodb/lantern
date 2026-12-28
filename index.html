@@ -93,9 +93,19 @@
           ><span>Short calls<small>Names only, for players who know their roles</small></span>
           <input type="checkbox" id="quick"
         /></label>
-        <div class="row">
-          <div>Time to act<small>Seconds to do a role's action</small></div>
-          <div class="step" id="pace"></div>
+        <div class="row-group" role="group" aria-labelledby="pace-title">
+          <div class="row">
+            <div><span id="pace-title">Time to act</span><small>Seconds to do a role's action</small></div>
+            <div class="step" id="pace"></div>
+          </div>
+          <label class="row"
+            ><span
+              >Extra time for complex roles<small
+                >Twice the time to act, for example for the Witch</small
+              ></span
+            >
+            <input type="checkbox" id="complex"
+          /></label>
         </div>
         <div class="row">
           <div>Pause between calls<small>Seconds after closing eyes, before the next call</small></div>

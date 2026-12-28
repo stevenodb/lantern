@@ -30,6 +30,7 @@ it("loads what was saved", () => {
     backgroundSound: "",
     shortCalls: true,
     secondsToAct: 12,
+    extraTimeForComplexRoles: false,
     secondsBetweenCalls: 0,
     discussionMinutes: 7,
   };
@@ -64,6 +65,7 @@ it("loads settings from the first version, which had text for some numbers and n
     backgroundSound: "rec:wolves",
     shortCalls: true,
     secondsToAct: 12,
+    extraTimeForComplexRoles: true,
     secondsBetweenCalls: 2,
     discussionMinutes: 8,
   });

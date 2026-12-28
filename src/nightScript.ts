@@ -34,6 +34,8 @@ const ROLES_COPIED_AT_ONCE = [
   "drunk",
 ] as const satisfies RoleId[];
 
+const ROLES_WITH_SEVERAL_STEPS: readonly RoleId[] = ["pi", "robber", "witch", "idiot"];
+
 type RoleCopiedAtOnce = (typeof ROLES_COPIED_AT_ONCE)[number];
 type RoleCopiedLater = "insomniac" | "revealer" | "curator";
 
@@ -82,7 +84,7 @@ export function nightScript(settings: Settings): Step[] {
     if (!has(role)) return;
     const { title, asset } = ROLES[role];
     narrate(title, [fullOrShort(`${asset}_wake`, `expert_${asset}_wake`)], {
-      pauseAfter: secondsToAct,
+      pauseAfter: secondsToActAs(role),
       picture: asset,
     });
     narrate(title, [`${asset}_close`], { picture: asset });
@@ -116,7 +118,7 @@ export function nightScript(settings: Settings): Step[] {
       kind: "silent",
       title: ROLES.doppel.title,
       text: "If your new role has a night action, do it now.",
-      pauseAfterSeconds: secondsToAct,
+      pauseAfterSeconds: Math.max(...ROLES_COPIED_AT_ONCE.filter((role) => has(role)).map(secondsToActAs)),
       picture: "doppelganger",
     });
   }
@@ -184,6 +186,11 @@ export function nightScript(settings: Settings): Step[] {
 
   function doppelganger(clip: Clip, pauseAfter = secondsBetweenCalls) {
     narrate(ROLES.doppel.title, [clip], { pauseAfter, picture: "doppelganger" });
+  }
+
+  function secondsToActAs(role: RoleId): number {
+    const needsExtraTime = settings.extraTimeForComplexRoles && ROLES_WITH_SEVERAL_STEPS.includes(role);
+    return needsExtraTime ? secondsToAct * 2 : secondsToAct;
   }
 
   function fullOrShort(full: Clip, shortened: Clip): Clip {

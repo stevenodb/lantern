@@ -21,6 +21,7 @@ interface SetupActions {
 }
 
 type NumberSetting = "players" | "secondsToAct" | "secondsBetweenCalls" | "discussionMinutes";
+type BooleanSetting = "loneWolfMayLook" | "shortCalls" | "extraTimeForComplexRoles";
 
 export class SetupScreen {
   private readonly root = element("setup", HTMLElement);
@@ -39,6 +40,7 @@ export class SetupScreen {
     this.addNumberSetting("talk", "discussion minutes", "discussionMinutes", 1, 15);
     this.bindCheckbox("lone", "loneWolfMayLook");
     this.bindCheckbox("quick", "shortCalls");
+    this.bindCheckbox("complex", "extraTimeForComplexRoles");
     this.bindSoundSelect();
 
     this.cardSets = CARD_SETS.map(
@@ -105,7 +107,7 @@ export class SetupScreen {
     );
   }
 
-  private bindCheckbox(id: string, setting: "loneWolfMayLook" | "shortCalls") {
+  private bindCheckbox(id: string, setting: BooleanSetting) {
     const box = element(id, HTMLInputElement);
     box.checked = this.settings[setting];
     box.onchange = () => {

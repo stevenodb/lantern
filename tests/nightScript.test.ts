@@ -65,6 +65,24 @@ describe("nightScript", () => {
     expect(night.find((step) => step.kind === "discussion")?.pauseAfterSeconds).toBe(120);
   });
 
+  describe("extra time for complex roles", () => {
+    const secondsToActAs = (picture: string, roles: RoleId[], extraTimeForComplexRoles: boolean) =>
+      nightScript(settingsWith(roles, { secondsToAct: 10, extraTimeForComplexRoles }))
+        .filter((step) => step.picture === picture)
+        .map((step) => step.pauseAfterSeconds);
+
+    it("gives twice the time to a role with several steps only", () => {
+      expect(secondsToActAs("witch", ["witch", "drunk"], true)).toEqual([20, 2]);
+      expect(secondsToActAs("drunk", ["witch", "drunk"], true)).toEqual([10, 2]);
+      expect(secondsToActAs("witch", ["witch", "drunk"], false)).toEqual([10, 2]);
+    });
+
+    it("gives the Doppelgänger that time too when such a role can be copied", () => {
+      expect(secondsToActAs("doppelganger", ["doppel", "witch", "drunk"], true)).toEqual([10, 20, 2]);
+      expect(secondsToActAs("doppelganger", ["doppel", "drunk"], true)).toEqual([10, 10, 2]);
+    });
+  });
+
   it.each([false, true])("has a text for every step (short calls: %s)", (shortCalls) => {
     const texts = nightScript(settingsWith(ROLE_IDS, { shortCalls })).map((step) => step.text);
     for (const text of texts) expect(text).toMatch(/^\S.*\S$/s);

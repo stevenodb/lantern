@@ -95,6 +95,15 @@ button {
   color: var(--dim);
   line-height: 1.3;
 }
+.row-group {
+  border-bottom: 1px solid var(--line);
+}
+.row-group .row {
+  border-bottom: 0;
+}
+.row-group .row + .row {
+  padding-top: 0;
+}
 .step {
   display: flex;
   align-items: center;
