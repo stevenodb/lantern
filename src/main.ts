@@ -18,6 +18,7 @@ import { loadSettings, NO_BACKGROUND_SOUND } from "./settings";
 import { DealScreen } from "./ui/dealScreen";
 import { PlayScreen } from "./ui/playScreen";
 import { SetupScreen } from "./ui/setupScreen";
+import { showWinningGuide } from "./ui/winningGuide";
 
 const SOUND_PREVIEW_MS = 4000;
 const TEST_LINE = "I know who the werewolves are.";
@@ -31,6 +32,7 @@ const playScreen = new PlayScreen({
   onPause: () => player.togglePause(),
   onSkip: () => player.skip(),
   onStop: endGame,
+  onExplainWinning: () => showWinningGuide(settings),
 });
 const player = new GamePlayer(narrator, background, playScreen);
 const setupScreen = new SetupScreen(settings, {

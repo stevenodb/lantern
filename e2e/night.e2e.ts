@@ -119,6 +119,21 @@ test("highlights New game on the last screen, but not End game during the night"
   await expect(button).not.toHaveCSS("background-color", amber);
 });
 
+test("explains who won, only on the last screen", async ({ game, page }) => {
+  const explain = page.getByRole("button", { name: "Who won?" });
+  await game.open({ cards: { wolf: 2, seer: 1, tanner: 1, robber: 1, villager: 1 } });
+  await game.begin();
+  await expect(explain).toBeHidden();
+  await game.skipTo("Vote");
+  await expect(explain).toBeHidden();
+
+  await game.skipTo("Reveal");
+  await explain.click();
+  await expect(page.getByRole("dialog", { name: "Who won?" })).toContainText("The Tanner wins");
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
+});
+
 test.describe("without the recordings", () => {
   test.use({ serviceWorkers: "block" });
 

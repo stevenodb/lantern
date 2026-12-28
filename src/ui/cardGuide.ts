@@ -1,6 +1,6 @@
 import { ROLE_IDS, ROLES, type RoleId } from "../roles";
 import { copiesOf, type Settings } from "../settings";
-import { create, element } from "./dom";
+import { create, createExplanation, element } from "./dom";
 import { createPictureBesideName } from "./picture";
 
 export function showCardGuide(settings: Settings) {
@@ -11,11 +11,7 @@ export function showCardGuide(settings: Settings) {
 
 function explain(role: RoleId): HTMLElement {
   const { title, hint, asset } = ROLES[role];
-  const name = create("strong");
-  name.textContent = title;
-  const text = create("div");
-  text.append(name, hint);
   const item = create("li");
-  item.append(createPictureBesideName(asset), text);
+  item.append(createPictureBesideName(asset), createExplanation(title, hint));
   return item;
 }

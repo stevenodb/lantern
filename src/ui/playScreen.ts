@@ -8,6 +8,7 @@ interface PlayActions {
   onPause: () => void;
   onSkip: () => void;
   onStop: () => void;
+  onExplainWinning: () => void;
 }
 
 export class PlayScreen {
@@ -22,13 +23,15 @@ export class PlayScreen {
   private readonly pauseLabel = element("pause-label", HTMLElement);
   private readonly skipButton = element("skip", HTMLButtonElement);
   private readonly stopButton = element("stop", HTMLButtonElement);
+  private readonly explainWinningButton = element("explain-winning", HTMLButtonElement);
   private readonly endDialog = element("end-dialog", HTMLDialogElement);
   private isGameOver = false;
 
-  constructor({ onBack, onPause, onSkip, onStop }: PlayActions) {
+  constructor({ onBack, onPause, onSkip, onStop, onExplainWinning }: PlayActions) {
     this.backButton.onclick = onBack;
     this.pauseButton.onclick = onPause;
     this.skipButton.onclick = onSkip;
+    this.explainWinningButton.onclick = onExplainWinning;
     this.stopButton.onclick = () => {
       if (this.isGameOver) onStop();
       else this.endDialog.showModal();
@@ -55,6 +58,7 @@ export class PlayScreen {
     this.backButton.hidden = this.isGameOver;
     this.pauseButton.hidden = this.isGameOver;
     this.skipButton.hidden = this.isGameOver;
+    this.explainWinningButton.hidden = !this.isGameOver;
     this.stopButton.textContent = this.isGameOver ? "New game" : "End game";
     this.stopButton.classList.toggle("new-game", this.isGameOver);
   }

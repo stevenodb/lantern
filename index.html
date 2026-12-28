@@ -135,11 +135,11 @@
       </section>
       <div class="bar">
         <button class="main" id="start" aria-live="polite">Deal the cards</button>
-        <button class="plain" id="explain" aria-label="What do these cards do?">i</button>
+        <button class="plain info" id="explain" aria-label="What do these cards do?">i</button>
       </div>
       <dialog id="card-guide-dialog" aria-labelledby="card-guide-title" closedby="any">
         <h2 id="card-guide-title">Your cards</h2>
-        <ul id="card-guide"></ul>
+        <ul class="guide" id="card-guide"></ul>
         <form method="dialog" class="btns"><button class="plain" autofocus>Close</button></form>
       </dialog>
     </main>
@@ -188,7 +188,13 @@
       </div>
       <div class="btns" id="ending">
         <button class="plain" id="stop">End game</button>
+        <button class="plain info" id="explain-winning" aria-label="Who won?" hidden>i</button>
       </div>
+      <dialog id="winning-guide-dialog" aria-labelledby="winning-guide-title" closedby="any">
+        <h2 id="winning-guide-title">Who won?</h2>
+        <ul class="guide" id="winning-guide"></ul>
+        <form method="dialog" class="btns"><button class="plain" autofocus>Close</button></form>
+      </dialog>
       <dialog id="end-dialog" aria-labelledby="end-question">
         <form method="dialog">
           <h2 id="end-question">End this game?</h2>

@@ -12,3 +12,11 @@ export function create<K extends keyof HTMLElementTagNameMap>(
   if (className) created.className = className;
   return created;
 }
+
+export function createExplanation(title: string, text: string): HTMLElement {
+  const name = create("strong");
+  name.textContent = title;
+  const explanation = create("div");
+  explanation.append(name, text);
+  return explanation;
+}
