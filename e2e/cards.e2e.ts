@@ -28,6 +28,20 @@ test("clears and restores one set without touching the other", async ({ game, pa
   await expect(game.card("Witch")).toHaveAttribute(pressed, "true");
 });
 
+test("selects the default One Night cards for the number of players", async ({ game, page }) => {
+  const villagers = page.locator(".card[aria-pressed=true]", { hasText: "Villager" });
+  const selectDefault = page.locator("#default-one-night");
+  await game.open({ players: 5 });
+  await expect(game.deal).toHaveText("Add 2 cards (6 of 8)");
+  await selectDefault.click();
+  await expect(villagers).toHaveCount(3);
+  await expect(game.deal).toHaveText("Deal the cards");
+
+  await page.locator("#players button").last().click();
+  await selectDefault.click();
+  await expect(game.deal).toHaveText("Add 1 card (8 of 9)");
+});
+
 test("keeps the cards of a hidden set in the deck", async ({ game, page }) => {
   await game.open({ cards: { witch: 1 } });
   const daybreak = page.locator("#show-daybreak");

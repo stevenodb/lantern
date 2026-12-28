@@ -1,5 +1,5 @@
 import { type CardSet, ROLE_IDS, ROLES, type RoleId, setOf } from "../roles";
-import { type Cards, copiesOf, DEFAULT_CARDS, type Settings } from "../settings";
+import { type Cards, copiesOf, defaultCards, type Settings } from "../settings";
 import { create, element } from "./dom";
 import { createPictureBesideName } from "./picture";
 
@@ -33,7 +33,8 @@ export class CardSetPanel {
 
     this.toggle.onclick = () => this.toggleVisibility();
     this.clearButton.onclick = () => this.selectOnly({});
-    element(`default-${set}`, HTMLButtonElement).onclick = () => this.selectOnly(DEFAULT_CARDS[set]);
+    element(`default-${set}`, HTMLButtonElement).onclick = () =>
+      this.selectOnly(defaultCards(set, settings.players));
     this.showSelection();
   }
 

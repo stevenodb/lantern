@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { defaultSettings, loadSettings, saveSettings } from "../src/settings";
+import { defaultCards, defaultSettings, loadSettings, saveSettings } from "../src/settings";
 
 let stored: Map<string, string>;
 
@@ -16,6 +16,16 @@ afterEach(() => {
 });
 
 const store = (value: object) => stored.set("lantern", JSON.stringify(value));
+
+it.each([
+  [3, 1],
+  [4, 2],
+  [5, 3],
+  [6, 3],
+  [10, 3],
+])("suggests the One Night cards for %i players, with %i villagers", (players, villager) => {
+  expect(defaultCards("one-night", players)).toEqual({ wolf: 2, seer: 1, robber: 1, trouble: 1, villager });
+});
 
 it("starts with the defaults on a first visit", () => {
   expect(loadSettings()).toEqual(defaultSettings());

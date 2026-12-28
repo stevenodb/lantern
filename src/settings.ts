@@ -1,4 +1,4 @@
-import { type CardSet, ROLE_IDS, type RoleId } from "./roles";
+import { type CardSet, ROLE_IDS, type RoleId, ROLES } from "./roles";
 import { isRecord, readIfAllowed, writeIfAllowed } from "./storage";
 
 export const NO_BACKGROUND_SOUND = "";
@@ -19,14 +19,18 @@ export interface Settings {
   discussionMinutes: number;
 }
 
-export const DEFAULT_CARDS: Record<CardSet, Cards> = {
-  "one-night": { wolf: 2, seer: 1, robber: 1, trouble: 1, villager: 1 },
-  daybreak: { alpha: 1, mystic: 1, apprentice: 1, witch: 1, idiot: 1, revealer: 1 },
-};
+const FEWEST_PLAYERS = 3;
+
+/** The rulebook suggests these One Night cards for 3 to 5 players, and nothing for more. */
+export function defaultCards(set: CardSet, players: number): Cards {
+  if (set === "daybreak") return { alpha: 1, mystic: 1, apprentice: 1, witch: 1, idiot: 1, revealer: 1 };
+  const villager = Math.min(players - FEWEST_PLAYERS + 1, ROLES.villager.maxCopies);
+  return { wolf: 2, seer: 1, robber: 1, trouble: 1, villager };
+}
 
 export const defaultSettings = (): Settings => ({
-  players: 3,
-  cards: { ...DEFAULT_CARDS["one-night"] },
+  players: FEWEST_PLAYERS,
+  cards: defaultCards("one-night", FEWEST_PLAYERS),
   visibleSets: { "one-night": true, daybreak: true },
   loneWolfMayLook: true,
   backgroundSound: "fire",
