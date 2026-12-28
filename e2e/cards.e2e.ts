@@ -87,10 +87,25 @@ for (const width of [320, 375, 1000]) {
 test("explains how to deal, and goes back to the same cards", async ({ game, page }) => {
   await game.open({ cards: { alpha: 1, mystic: 1, seer: 1, robber: 1, witch: 1, drunk: 1 } });
   await game.deal.click();
-  await expect(page.locator("#dealing-instructions")).toContainText("spare werewolf card");
+  await expect(page.locator("#dealing-instructions")).toContainText("werewolf card that isn't in your deck");
   await page.locator("#back-to-cards").click();
   await expect(game.card("Alpha Wolf")).toHaveAttribute(pressed, "true");
 });
+
+for (const [width, height] of [
+  [375, 553],
+  [320, 454],
+] as const) {
+  test(`shows the tips without scrolling at ${width}x${height}`, async ({ game, page }) => {
+    await page.setViewportSize({ width, height });
+    await game.open({
+      players: 4,
+      cards: { mason: 1, insomniac: 1, bodyguard: 1, wolf: 2, seer: 1, drunk: 1 },
+    });
+    await game.deal.click();
+    await expect(page.locator("#deck-tip")).toBeInViewport({ ratio: 1 });
+  });
+}
 
 test("asks to turn off Auto-Lock before the night, only when the page cannot keep the screen on", async ({
   game,

@@ -426,7 +426,10 @@ dialog .btns {
   aspect-ratio: 1;
 }
 #deck-tip {
-  text-align: center;
+  margin: 16px 0 0;
+}
+#deck-tip:empty {
+  display: none;
 }
 .set-header {
   display: flex;

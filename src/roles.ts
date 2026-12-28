@@ -55,7 +55,7 @@ export const ROLES = {
   alpha: {
     title: "Alpha Wolf",
     maxCopies: 1,
-    hint: "Gives a player the extra werewolf card",
+    hint: "Gives the extra werewolf card to a player who isn't a werewolf",
     asset: "alphawolf",
     isDaybreak: true,
   },
