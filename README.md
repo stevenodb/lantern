@@ -11,7 +11,18 @@ A web app that narrates the night for One Night and Daybreak games played with y
   <img src="./img/browser-game.png" width="70%" align="middle" alt="The start of the night in a browser on a laptop" />
 </p>
 
-## Running it
+## Playing it online
+
+Open https://stevenodb.github.io/lantern/ and add it to your phone's Home Screen. That's enough for offline use and for keeping the screen on.
+
+How to add it:
+
+- iPhone: [Safari](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios) or [Chrome](https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DiOS)
+- Android: [Chrome](https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DAndroid)
+
+This version comes without the original [artwork and recordings](#artwork-and-recordings): it shows names instead of pictures, and your device's own voice reads the lines. To play with the originals, run the game yourself. To take that version with you without keeping the web server running, see [Offline on your own phone](#offline-on-your-own-phone).
+
+## Running it yourself
 
 You need Node.js 24 and pnpm. I prefer [mise](https://mise.jdx.dev) to manage these dependencies for me: `mise install`.
 
