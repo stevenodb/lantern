@@ -11,6 +11,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview --host",
     "serve:https": "pnpm build && vite preview --host --mode https",
+    "serve:public": "tsc && vite build --outDir dist-public && rm -rf dist-public/assets && vite preview --outDir dist-public --host --port 4174 --strictPort",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "format": "prettier --write ."

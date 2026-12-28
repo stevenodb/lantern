@@ -41,6 +41,8 @@ Then open http://localhost:5173. To try it on a phone on the same network, use y
   ➜  press h + enter to show help
 ```
 
+To see the version without artwork and recordings, as it is online, run `pnpm serve:public` and open http://localhost:4174.
+
 `pnpm build` puts the finished site in `dist/`, ready for any web server. Without Https, browsers don't allow offline use or keeping the screen on. For your own network, see below.
 
 ## Offline on your own phone
