@@ -392,12 +392,16 @@ dialog .btns {
 }
 .cards-to-take {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
-  gap: 8px;
+  --gap: 8px;
+  --width-for-two-rows: calc((100% + var(--gap)) / var(--columns) - var(--gap) - 0.1px);
+  grid-template-columns: repeat(auto-fill, minmax(max(54px, var(--width-for-two-rows)), 1fr));
+  gap: var(--gap);
+  max-width: calc(var(--columns) * (110px + var(--gap)));
   margin-top: 10px;
 }
 .cards-to-take:has(span) {
   display: flex;
+  max-width: none;
   flex-wrap: wrap;
 }
 .cards-to-take span {

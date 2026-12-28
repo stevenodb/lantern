@@ -62,6 +62,28 @@ test("shows a picture of every card to take out of the box", async ({ game, page
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
+for (const width of [320, 375, 1000]) {
+  test(`spreads the cards to take over two rows at ${width} px wide`, async ({ game, page }) => {
+    await page.setViewportSize({ width, height: 667 });
+    await game.open();
+    const cardsPerRow = () =>
+      page.locator(".cards-to-take img").evaluateAll((images) => {
+        const tops = images.map((image) => image.getBoundingClientRect().top);
+        return [...new Set(tops)].map((top) => tops.filter((other) => other === top).length);
+      });
+    await game.deal.click();
+    expect(await cardsPerRow()).toEqual([3, 3]);
+
+    await page.locator("#back-to-cards").click();
+    await page.locator("#players button").last().click();
+    await page.locator("#players button").last().click();
+    await game.card("Drunk").click();
+    await game.card("Minion").click();
+    await game.deal.click();
+    expect(await cardsPerRow()).toEqual([4, 4]);
+  });
+}
+
 test("explains how to deal, and goes back to the same cards", async ({ game, page }) => {
   await game.open({ cards: { alpha: 1, mystic: 1, seer: 1, robber: 1, witch: 1, drunk: 1 } });
   await game.deal.click();

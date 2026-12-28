@@ -42,6 +42,7 @@ function createStep(instruction: string): HTMLElement {
 
 function createPictures(roles: RoleId[]): HTMLElement {
   const pictures = create("div", "cards-to-take");
+  pictures.style.setProperty("--columns", String(Math.ceil(roles.length / 2)));
   pictures.append(...roles.map(createPicture));
   return pictures;
 }
