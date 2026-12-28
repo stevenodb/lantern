@@ -20,7 +20,7 @@ How to add it:
 - iPhone: [Safari](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios) or [Chrome](https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DiOS)
 - Android: [Chrome](https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DAndroid)
 
-This version comes without the original [artwork and recordings](#artwork-and-recordings): it shows names instead of pictures, and your device's own voice reads the lines. To play with the originals, run the game yourself. To take that version with you without keeping the web server running, see [Offline on your own phone](#offline-on-your-own-phone).
+This version comes without the original [artwork and recordings](#artwork-and-recordings): it shows names instead of pictures, and your device's own voice reads the lines. On an iPhone, you can [download a better voice](#a-better-voice-on-an-iphone). To play with the originals, run the game yourself. To take that version with you without keeping the web server running, see [Offline on your own phone](#offline-on-your-own-phone).
 
 ## Running it yourself
 
@@ -67,9 +67,15 @@ On an iPhone:
 
 The certificate lasts a little over two years. After that, run the last `mkcert` command again. To undo everything, remove the profile from the phone and run `mkcert -uninstall`.
 
-## A better backup voice on an iPhone
+## A better voice on an iPhone
 
-If a recording fails to load, the device reads the line instead. For the best result, make sure the Daniel (enhanced) has been downloaded as the voice for UK English in the iPhone's Accessibility settings.
+The online version has no recordings, so your iPhone reads every line. If you run the game yourself, it only does that when a recording fails to load. The voice Daniel (Enhanced) sounds best:
+
+1. Connect to Wi-Fi, as the download can be 100 MB or more.
+2. Go to Settings > Accessibility > Read & Speak > Voices. Before iOS 26, "Read & Speak" was called "Spoken Content".
+3. Choose English, then Voice, and find Daniel (Enhanced) in the list.
+4. Download it. You don't have to select it.
+5. Start a night in the online version to hear it.
 
 ## Checking changes
 

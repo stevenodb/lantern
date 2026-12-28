@@ -15,8 +15,9 @@ export function findBackupVoice(): SpeechSynthesisVoice | undefined {
 const britishVoices = () =>
   (phoneSpeech()?.getVoices() ?? []).filter((voice) => voice.localService && BRITISH.test(voice.lang));
 
-// Safari and other browsers on an iPhone don't list enhanced voices. They do use the one that is
-// set for British English in the Accessibility settings, but only when no voice is chosen here.
+// Safari and other browsers on an iPhone don't list enhanced voices. They do use Daniel (Enhanced) for
+// British English once it is downloaded, but only when no voice is chosen here. It doesn't have to be
+// selected in the Accessibility settings (tried with US voices selected, 2026-12-28).
 const hidesEnhancedVoices = () => /^Apple/.test(navigator.vendor);
 
 // some browsers add the quality or the language, as in "Daniel (Enhanced)"
