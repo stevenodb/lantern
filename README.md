@@ -95,7 +95,7 @@ Start with `src/nightScript.ts`, which lists the steps of a night in order. `src
 
 ## Artwork and recordings
 
-The pictures and voice recordings were borrowed from https://onenightwerewolf.com. They aren't mine, and I don't have permission to share them. They can be inserted into this app with the `util/build_assets.py` script and [the original Mac app](http://onenightwerewolf.com/downloads/One%20Night%20Mac.zip) (use curl or a browser that doesn't enforce Https).
+The original pictures and voice recordings are not part of this app. They aren't mine, and I don't have permission to share them. However, they can be inserted into this app with the `util/build_assets.py` script and [the original Mac app](http://onenightwerewolf.com/downloads/One%20Night%20Mac.zip) (use curl or a browser that doesn't enforce Https).
 
 ```shell
 uv run util/build_assets.py ~/Downloads/"One Night.app"
